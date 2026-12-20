@@ -18,7 +18,8 @@ The site is plain HTML, CSS, and TypeScript browser modules with no framework or
 
 - [Bun](https://bun.sh) for the build script, tests, linting, formatting, and type checking.
 - [TypeScript](https://www.typescriptlang.org) for browser modules, compiled without bundling.
-- [Cloudflare Workers](https://developers.cloudflare.com/workers) for hosting the static assets, deployed with the `cf` CLI.
+- [Cloudflare Workers](https://developers.cloudflare.com/workers) for hosting the static assets.
+- [Alchemy](https://alchemy.run) for deploying the Worker.
 - [Font Awesome](https://fontawesome.com) for icons.
 
 ## Getting Started
@@ -44,7 +45,13 @@ The site is plain HTML, CSS, and TypeScript browser modules with no framework or
 
 ## Documentation
 
-- [Cloudflare Development](docs/guides/cloudflare.md)
+- [Agent Instructions](AGENTS.md)
+- [Product Specifications](PRODUCT.md)
+- [Design System](DESIGN.md)
+- [Documentation Guidelines](docs/README.md)
+- [Local Development](docs/guides/development.md)
+- [Deployment](docs/guides/deployment.md)
+- [Security Checks](docs/guides/security-checks.md)
 
 ## License
 

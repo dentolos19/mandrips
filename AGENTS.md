@@ -6,25 +6,29 @@ Mandrips is a demonstration online clothing storefront built with vanilla HTML, 
 
 - `just setup`: Installs dependencies.
 - `just install`: Installs dependencies from the frozen lockfile.
-- `just start`: Builds in watch mode and serves the site locally with `cf dev`.
-- `just build`: Builds the site into `dist`.
+- `just start`: Serves the site through `alchemy dev` on port 3000 and rebuilds `dist` when sources change.
 - `just check`: Lints, formats, and type-checks.
 - `just test`: Runs the Bun tests.
-- `just deploy`: Installs, builds, and deploys the prebuilt assets.
+- `just secure`: Scans for leaked secrets, vulnerable dependencies, unsafe workflows, and risky code. See [Security Checks](docs/guides/security-checks.md).
+- `just plan`: Previews what `just deploy` would create or change.
+- `just deploy`: Builds the site and deploys it with Alchemy. Set `environment=<name>` to deploy another stage.
+- `just destroy`: Deletes every resource of a stage. Refuses to run without an explicit `environment`.
 
 ## Stack
 
-Static HTML pages with plain CSS and TypeScript browser modules, built by a custom Bun script and deployed to Cloudflare Workers with the `cf` CLI.
+Static HTML pages with plain CSS and TypeScript browser modules, built by a custom Bun script and deployed to Cloudflare Workers as static assets with Alchemy.
 
 ## Rules
 
 - Author browser modules in `src/code/**/*.ts` and reference them from pages by their `/code/*.js` URLs.
 - Use relative `.js` imports between browser modules, since they are not bundled; use `#/*` only in tests and scripts. See [0001](docs/decisions/0001-custom-bun-build-with-cf-cli.md).
-- Keep `.env.template` and the workflow's secrets step out until the site reads a variable. See [0003](docs/decisions/0003-deploy-without-secrets-file.md).
+- Declare the Worker and its asset routing in [`alchemy.run.ts`](alchemy.run.ts). The site reads no secrets, so keep `.env.template` and Infisical out until it does. See [0004](docs/decisions/0004-deploy-with-alchemy.md).
 
 ## Documentation
 
 - [Product Specifications](PRODUCT.md)
 - [Design System](DESIGN.md)
 - [Documentation Guidelines](docs/README.md)
-- [Cloudflare Development](docs/guides/cloudflare.md)
+- [Local Development](docs/guides/development.md)
+- [Deployment](docs/guides/deployment.md)
+- [Security Checks](docs/guides/security-checks.md)

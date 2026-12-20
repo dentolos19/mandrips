@@ -1,5 +1,6 @@
 *.tsbuildinfo
 .DS_Store
+.alchemy/
 .cloudflare/
 .env*
 .idea/

@@ -1,5 +1,5 @@
 import { watch } from "node:fs";
-import { cp, mkdir, readdir, rm } from "node:fs/promises";
+import { cp, mkdir, readdir, rm, stat } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
 const transpiler = new Bun.Transpiler({ loader: "ts", target: "browser" });
@@ -15,11 +15,25 @@ async function build() {
   }
 }
 
-await build();
+const modified = (path: string) =>
+  stat(join("src", path)).then(
+    ({ mtimeMs }) => mtimeMs,
+    () => 0,
+  );
+
+// Alchemy runs the first build. With `--watch`, `just start` rebuilds `dist` on every change while `alchemy dev` serves
+// it, so edited files show on the next request; a new file needs a restart. Copying `src` also emits watch events on
+// macOS, so only a changed modification time counts as an edit.
 if (process.argv.includes("--watch")) {
+  const mtimes = new Map<string, number>();
+  for (const path of await readdir("src", { recursive: true })) mtimes.set(path, await modified(path));
   let rebuilding = false;
   let pending = false;
-  watch("src", { recursive: true }, async () => {
+  watch("src", { recursive: true }, async (_event, path) => {
+    if (!path) return;
+    const mtime = await modified(path);
+    if (mtimes.get(path) === mtime) return;
+    mtimes.set(path, mtime);
     pending = true;
     if (rebuilding) return;
     rebuilding = true;
@@ -27,6 +41,7 @@ if (process.argv.includes("--watch")) {
       while (pending) {
         pending = false;
         await build();
+        console.log("Rebuilt dist");
       }
     } catch (error) {
       console.error(error);
@@ -34,11 +49,6 @@ if (process.argv.includes("--watch")) {
       rebuilding = false;
     }
   });
-  const server = Bun.spawn(["bun", "run", "cf", "dev"], { stdout: "inherit", stderr: "inherit", stdin: "inherit" });
-  for (const signal of ["SIGINT", "SIGTERM"] as const)
-    process.on(signal, () => {
-      server.kill(signal);
-      process.exit(0);
-    });
-  process.exit(await server.exited);
+} else {
+  await build();
 }

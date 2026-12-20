@@ -1,6 +1,6 @@
 # 0003. Deploy Without Secrets File
 
-- Status: Accepted
+- Status: Superseded by 0004
 - Date: 2026-11-28
 
 ## Context

@@ -1,5 +1,5 @@
 {
-  "include": ["src/code/**/*.ts", "scripts/**/*.ts", "tests/**/*.ts", "*.config.ts"],
+  "include": ["src/code/**/*.ts", "scripts/**/*.ts", "tests/**/*.ts", "alchemy.run.ts"],
   "compilerOptions": {
     "target": "ESNext",
     "module": "ESNext",

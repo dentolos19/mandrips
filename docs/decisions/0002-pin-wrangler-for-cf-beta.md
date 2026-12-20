@@ -1,6 +1,6 @@
 # 0002. Pin Wrangler for Cf Beta
 
-- Status: Accepted
+- Status: Superseded by 0004
 - Date: 2026-11-28
 
 ## Context
