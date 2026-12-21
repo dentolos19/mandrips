@@ -23,6 +23,12 @@ const names = Effect.gen(function* () {
   return (resource?: string) => `${workerName}${resource ? `-${resource}` : ""}${suffix}`;
 });
 
+/** Only production is protected, so a test stage can still be destroyed. */
+const protectProduction = Effect.gen(function* () {
+  const { stage } = yield* Stack;
+  return stage === productionStage;
+});
+
 export const App = Effect.gen(function* () {
   const { stage } = yield* Stack;
   const name = yield* names;
@@ -34,19 +40,20 @@ export const App = Effect.gen(function* () {
     command: "bun scripts/build.ts",
     outdir: "dist",
     compatibility: { date: "2026-10-01" },
-    // A path without a matching file serves `index.html` with a 200, as before Alchemy. HTML handling keeps
-    // Cloudflare's default, `auto-trailing-slash`, so `/products` serves `products.html`.
-    assets: { notFoundHandling: "single-page-application" },
+    // A path without a matching file serves `404.html` with a 404. HTML handling keeps Cloudflare's default,
+    // `auto-trailing-slash`, so `/products` serves `products.html`. Cache headers come from `src/_headers`.
+    assets: { notFoundHandling: "404-page" },
     // Production is served only on its custom domain; other stages use their workers.dev URL.
     domain: production ? domain : undefined,
     workersDev: !production,
     dev: { port: 3000 },
     observability: {
+      enabled: true,
       logs: { enabled: true, invocationLogs: true },
       traces: { enabled: true },
       issues: { enabled: true },
     },
-  });
+  }).pipe(Alchemy.RemovalPolicy.protect(protectProduction));
 });
 
 export default Alchemy.Stack(

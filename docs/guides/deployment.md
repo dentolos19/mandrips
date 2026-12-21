@@ -5,6 +5,7 @@
 | Command                           | Action                                                               |
 | --------------------------------- | -------------------------------------------------------------------- |
 | `just plan`                       | Preview the changes `just deploy` would make, with the same options. |
+| `just drift`                      | Report changes made outside Alchemy to the `production` stage.       |
 | `just deploy`                     | Deploy the `production` stage.                                       |
 | `just environment=staging deploy` | Deploy a separate `staging` stage.                                   |
 | `just environment=<name> destroy` | Delete every resource of a stage. Without `environment`, it refuses. |
@@ -21,8 +22,18 @@ The site reads no secrets, so it has no Infisical project and no `.env.template`
 
 ## Asset Routing
 
-A path without a matching file serves `index.html` with a 200 (`notFoundHandling: "single-page-application"`). HTML handling is Cloudflare's default, `auto-trailing-slash`, so `/products` serves `products.html`. To add headers or redirects, put a `_headers` or `_redirects` file in `src`; the build copies it into `dist`.
+A path without a matching file serves [`404.html`](../../src/404.html) with a 404 (`notFoundHandling: "404-page"`). No page relies on a fallback: every link and redirect names a real `.html` file or `/`. HTML handling is Cloudflare's default, `auto-trailing-slash`, so `/products` serves `products.html`.
+
+[`src/_headers`](../../src/_headers) sets the cache rules, and the build copies it into `dist`. Images under `/assets/` cache for a day. Pages, scripts, styles, and data keep Cloudflare's default of revalidating on every request. Nothing is `immutable`, because no file name carries a content hash, and the unhashed modules import each other, so a cached copy could mismatch a newer one. To add redirects, put a `_redirects` file in `src` the same way.
+
+## Production Protection
+
+The `production` stage's Worker has `RemovalPolicy.protect`, so a plan that would replace or delete it fails before anything changes, including `just destroy` and a prop change that forces a replacement. The policy shows as a no-op in `just plan`. Other stages are not protected. To remove or replace the production Worker on purpose, drop `protect` from `alchemy.run.ts`, deploy, then make the change.
+
+## Drift Check
+
+The [Alchemy Drift workflow](../../.github/workflows/drift.yml) runs `just drift` every Monday at 01:00 UTC, and on demand. It reports changes made outside Alchemy, such as a dashboard edit to the Worker or its domain, without repairing them. It exits 2 when it finds drift and 3 when an interrupted deploy left a resource unchecked, which fails the job and notifies the repository owner. It uses the repository's deployment secrets, not the `Production` environment. To repair drift, run `just drift --repair` from a workstation, or deploy. Never add `--repair` or `--yes` to the workflow.
 
 ## Automatic Deployment
 
-A push to `main` runs the [Alchemy Deployment workflow](../../.github/workflows/deploy.yml) after the [Quality Gate](../../.github/workflows/test.yml) passes. It uses the GitHub `Production` environment, sets the deployment credentials from repository secrets, and runs `just deploy --yes`, since a push to `main` approves the plan printed in the log. A manual run deploys the selected branch.
+A push to `main` runs the [Alchemy Deployment workflow](../../.github/workflows/deploy.yml) after the [Quality Gate](../../.github/workflows/test.yml) passes. It uses the GitHub `Production` environment, sets the deployment credentials from repository secrets, and runs `just deploy --yes`, since a push to `main` approves the plan printed in the log. A second push waits for the running deployment instead of cancelling it, so an apply is never cut short. A manual run deploys the selected branch.

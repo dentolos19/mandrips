@@ -1,0 +1,6 @@
+# Images keep unhashed names, so cache them for a day instead of marking them immutable.
+/assets/*
+  Cache-Control: public, max-age=86400
+
+# Pages, scripts, styles, and data keep Cloudflare's default (`max-age=0, must-revalidate`): the code is unhashed
+# and its modules import each other, so a cached copy could mismatch a newer one.

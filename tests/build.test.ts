@@ -19,3 +19,16 @@ test("browser assets retain their URLs and every emitted module import resolves"
     }
   }
 });
+
+test("the build emits the 404 page and cache rules whose paths match real files", async () => {
+  const build = Bun.spawn(["bun", "scripts/build.ts"], { stdout: "pipe", stderr: "pipe" });
+  expect(await build.exited).toBe(0);
+  expect(await Bun.file("dist/404.html").exists()).toBe(true);
+  const headers = await Bun.file("dist/_headers").text();
+  const paths = await readdir("dist", { recursive: true });
+  for (const line of headers.split("\n")) {
+    if (!line.startsWith("/")) continue;
+    const prefix = line.trim().replace(/\*$/, "").slice(1);
+    expect(paths.some((path) => path.startsWith(prefix) && path !== prefix.replace(/\/$/, ""))).toBe(true);
+  }
+});

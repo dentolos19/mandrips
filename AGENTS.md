@@ -11,6 +11,7 @@ Mandrips is a demonstration online clothing storefront built with vanilla HTML, 
 - `just test`: Runs the Bun tests.
 - `just secure`: Scans for leaked secrets, vulnerable dependencies, unsafe workflows, and risky code. See [Security Checks](docs/guides/security-checks.md).
 - `just plan`: Previews what `just deploy` would create or change.
+- `just drift`: Reports changes made outside Alchemy to a stage, without repairing them.
 - `just deploy`: Builds the site and deploys it with Alchemy. Set `environment=<name>` to deploy another stage.
 - `just destroy`: Deletes every resource of a stage. Refuses to run without an explicit `environment`.
 
