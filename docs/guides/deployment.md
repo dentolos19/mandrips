@@ -32,7 +32,7 @@ The `production` stage's Worker has `RemovalPolicy.protect`, so a plan that woul
 
 ## Drift Check
 
-The [Alchemy Drift workflow](../../.github/workflows/drift.yml) runs `just drift` every Friday at 16:00 UTC (Saturday 00:00 Singapore time), and on demand. It reports changes made outside Alchemy, such as a dashboard edit to the Worker or its domain, without repairing them. It exits 2 when it finds drift and 3 when an interrupted deploy left a resource unchecked, which fails the job and notifies the repository owner. It uses the repository's deployment secrets, not the `Production` environment. To repair drift, run `just drift --repair` from a workstation, or deploy. Never add `--repair` or `--yes` to the workflow.
+The [Alchemy Drift workflow](../../.github/workflows/drift.yml) runs `just drift` every Saturday at 00:00 UTC, and on demand. It reports changes made outside Alchemy, such as a dashboard edit to the Worker or its domain, without repairing them. It exits 2 when it finds drift and 3 when an interrupted deploy left a resource unchecked, which fails the job and notifies the repository owner. It uses the repository's deployment secrets, not the `Production` environment. To repair drift, run `just drift --repair` from a workstation, or deploy. Never add `--repair` or `--yes` to the workflow.
 
 ## Automatic Deployment
 
