@@ -93,6 +93,10 @@ main {
   gap: 0.5rem;
 }
 
+.details .actions button {
+  width: 100%;
+}
+
 @media (max-width: 768px) {
   main {
     grid-template-columns: 1fr;

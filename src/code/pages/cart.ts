@@ -71,7 +71,7 @@ async function loadCart() {
 
     const e_info_actions_increment = document.createElement("button");
     e_info_actions_increment.className = "increment";
-    e_info_actions_increment.innerHTML = "<i class='fa-solid fa-plus'></i>";
+    e_info_actions_increment.innerHTML = "<span class='icon plus'></span>";
     e_info_actions_increment.title = "Increment";
     e_info_actions_increment.addEventListener("click", () => {
       changeQuantity(item, 1);
@@ -79,7 +79,7 @@ async function loadCart() {
 
     const e_info_actions_decrement = document.createElement("button");
     e_info_actions_decrement.className = "decrement";
-    e_info_actions_decrement.innerHTML = "<i class='fa-solid fa-minus'></i>";
+    e_info_actions_decrement.innerHTML = "<span class='icon minus'></span>";
     e_info_actions_decrement.title = "Decrement";
     e_info_actions_decrement.addEventListener("click", () => {
       if (item.quantity === 1 && !confirm("Are you sure you want to delete this item?")) return;
@@ -88,7 +88,7 @@ async function loadCart() {
 
     const e_info_actions_remove = document.createElement("button");
     e_info_actions_remove.className = "remove";
-    e_info_actions_remove.innerHTML = "<i class='fa-solid fa-trash'></i>";
+    e_info_actions_remove.innerHTML = "<span class='icon trash'></span>";
     e_info_actions_remove.title = "Delete";
     e_info_actions_remove.addEventListener("click", () => {
       const confirmation = confirm("Are you sure you want to delete this item?");

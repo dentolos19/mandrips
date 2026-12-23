@@ -1,3 +1,13 @@
+# The site has no server, so every response carries its security headers from here. The home page streams its video from
+# Uniqlo; everything else is same-origin. `form-action 'none'` stops the browser from ever submitting a form, so checkout
+# details cannot leave the page even when its script fails to load.
+/*
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; img-src 'self'; media-src https://image.uniqlo.com; object-src 'none'; script-src 'self'; style-src 'self'
+  Permissions-Policy: camera=(), geolocation=(), microphone=(), payment=(), usb=()
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+
 # Images keep unhashed names, so cache them for a day instead of marking them immutable.
 /assets/*
   Cache-Control: public, max-age=86400

@@ -1,0 +1,38 @@
+.icon {
+  width: 1em;
+  height: 1em;
+  display: inline-block;
+  vertical-align: -0.125em;
+  background-color: currentColor;
+  mask: center / contain no-repeat;
+}
+
+.icon.bars {
+  mask-image: url("/assets/icons/bars.svg");
+}
+
+.icon.circle-info {
+  mask-image: url("/assets/icons/circle-info.svg");
+}
+
+.icon.filter {
+  mask-image: url("/assets/icons/filter.svg");
+}
+
+.icon.minus {
+  mask-image: url("/assets/icons/minus.svg");
+}
+
+.icon.plus {
+  mask-image: url("/assets/icons/plus.svg");
+}
+
+.icon.trash {
+  mask-image: url("/assets/icons/trash.svg");
+}
+
+@media (forced-colors: active) {
+  .icon {
+    background-color: CanvasText;
+  }
+}

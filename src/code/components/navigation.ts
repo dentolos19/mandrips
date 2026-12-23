@@ -35,7 +35,7 @@ export function build() {
   e_toggle.setAttribute("aria-label", "Toggle navigation");
   e_toggle.setAttribute("aria-expanded", "false");
   e_toggle.className = "toggle";
-  e_toggle.innerHTML = "<i class='fa fa-bars'></i>";
+  e_toggle.innerHTML = "<span class='icon bars'></span>";
 
   e_toggle.addEventListener("click", () => {
     e_toggle.setAttribute("aria-expanded", String(e_links.classList.toggle("active")));
