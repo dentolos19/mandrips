@@ -10,14 +10,14 @@ Mandrips is a demonstration online clothing store with the tagline "It fits. It 
 
 ## Core Features
 
-- **Home**: A landing page with a background video, the logo, and the tagline.
+- **Home**: A landing page with the tagline, a video that visitors can pause, and links to the catalog and to each product type.
 - **Disclaimer**: A dialog on first visit explaining that the site is a non-commercial demonstration, remembered once accepted.
-- **Catalog**: Lists products from [`src/database/products.json`](src/database/products.json), with filters by type (shirts, polos, hoodies, sweaters, hats, and pants) and by price range.
-- **Product page**: Shows a product with selectable colors and sizes.
+- **Catalog**: Lists products from [`src/database/products.json`](src/database/products.json), with each product shown once and links to its colors. Filters by type (shirts, polos, hoodies, sweaters, hats, and pants) and by price range apply as they change and stay in the address. No selected type means every type.
+- **Product page**: Shows a product with selectable colors and sizes, and three more products, those of the same type first.
 - **Size guide**: A product size guide page.
-- **Cart**: Stores items in the browser's local storage and shows the total. Prices include 9% tax. An item's quantity is limited to 999.
-- **Checkout**: A form for name, email, address, and card details that clears the cart and generates an order number.
-- **Order completion**: A receipt page showing the customer, order number, date, payment type, and total.
+- **Cart**: Stores items in the browser's local storage and shows the total. The navigation shows how many items it holds. Prices include 9% tax. An item's quantity is limited to 999. Products that left the catalog are pointed out and can be removed.
+- **Checkout**: A form for name, email, address, and card details, next to the items and total. Placing the order clears the cart and generates an order number.
+- **Order completion**: A receipt page showing the customer, order number, date, payment type, and total. It says that nothing is charged or shipped. The receipt stays in the browser tab's session storage; older links that hold a receipt still open, and their details then leave the address.
 
 ## Scope
 
