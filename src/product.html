@@ -16,38 +16,44 @@
     </nav>
     <main>
       <div class="preview"></div>
-      <form class="details">
-        <h1 class="name"></h1>
-        <div class="price"></div>
-        <div class="description"></div>
-        <fieldset class="field">
-          <legend class="label">Select Your Color</legend>
-          <div class="colors"></div>
-        </fieldset>
-        <fieldset class="field">
-          <legend class="label">
-            Select Your Size
-            <a class="guide" href="/size.html" aria-label="Size Guide"><span class="icon circle-info"></span></a>
-          </legend>
-          <div class="sizes"></div>
-        </fieldset>
-        <div class="field">
-          <label class="label" for="quantity">Quantity</label>
-          <input
-            id="quantity"
-            type="number"
-            name="quantity"
-            value="1"
-            min="1"
-            max="999"
-            inputmode="numeric"
-            aria-describedby="quantityError"
-          />
-          <p id="quantityError" class="error" hidden></p>
-        </div>
-        <button class="primary" type="submit" disabled>Add to Cart</button>
-        <p id="cartStatus" role="status"></p>
-      </form>
+      <div class="panel">
+        <form class="details">
+          <h1 class="name"></h1>
+          <div class="price"></div>
+          <div class="description"></div>
+          <fieldset class="field">
+            <legend class="label">Select Your Color</legend>
+            <div class="colors"></div>
+          </fieldset>
+          <fieldset class="field">
+            <legend class="label">Select Your Size</legend>
+            <div class="sizes"></div>
+            <a class="guide" href="/size.html"><span class="icon circle-info"></span>Size Guide</a>
+          </fieldset>
+          <div class="field">
+            <label class="label" for="quantity">Quantity</label>
+            <input
+              id="quantity"
+              type="number"
+              name="quantity"
+              value="1"
+              min="1"
+              max="999"
+              inputmode="numeric"
+              aria-describedby="quantityError"
+            />
+            <p id="quantityError" class="error" hidden></p>
+          </div>
+          <div class="purchase">
+            <button class="primary" type="submit" disabled>Add to Cart</button>
+            <p id="cartStatus" role="status"></p>
+          </div>
+        </form>
+        <section class="more" hidden>
+          <h2>More Products</h2>
+          <ul></ul>
+        </section>
+      </div>
     </main>
   </body>
 </html>

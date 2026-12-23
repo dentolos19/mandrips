@@ -1,6 +1,8 @@
-import { pushCart } from "../cart.js";
+import { getQuantityError, pushCart } from "../cart.js";
+import { getRelatedProducts } from "../catalog.js";
 import { buildError, buildLink, buildMessage } from "../components/message.js";
-import { getProductColors } from "../database.js";
+import { refreshCartCount } from "../components/navigation.js";
+import { getProductColors, getProducts } from "../database.js";
 import { create, element, formatCents, setSearchParams, toCents } from "../utils.js";
 
 const sizes = [
@@ -48,10 +50,30 @@ const e_quantityError = element("#quantityError");
 const e_status = element("#cartStatus");
 const e_submit = element<HTMLButtonElement>("button[type=submit]");
 
-function buildOption(input: Partial<HTMLInputElement>, label: Partial<HTMLSpanElement>, handleChange: () => void) {
+async function loadMore(productId: number) {
+  const products = getRelatedProducts(await getProducts(), productId, 3);
+  element(".more ul").replaceChildren(
+    ...products.map((product) =>
+      create(
+        "li",
+        {},
+        create(
+          "a",
+          { href: `/product.html?id=${product.id}` },
+          create("img", { alt: "", src: product.colors[0]!.url }),
+          create("span", { className: "title" }, product.name),
+          create("span", { className: "amount" }, formatCents(toCents(product.price))),
+        ),
+      ),
+    ),
+  );
+  element(".more").hidden = products.length === 0;
+}
+
+function buildOption(input: Partial<HTMLInputElement>, handleChange: () => void, ...children: Node[]) {
   const selector = create("input", { ...input, type: "radio" });
   selector.addEventListener("change", handleChange);
-  return create("label", { className: "option" }, selector, create("span", label));
+  return create("label", { className: "option" }, selector, ...children);
 }
 
 async function loadProduct() {
@@ -76,54 +98,66 @@ async function loadProduct() {
   e_price.textContent = formatCents(toCents(product.price));
   e_description.textContent = product.description;
 
-  for (const { colorName, colorUrl } of variants) {
-    const preview = create("img", { src: colorUrl, alt: `${product.name} — ${colorName}` });
-    const showPreview = () => preview.scrollIntoView({ block: "nearest", inline: "nearest" });
+  let selectedPreview = () => {};
+  for (const [index, { colorName, colorUrl }] of variants.entries()) {
+    const preview = create("img", { src: colorUrl, alt: `${product.name} in ${colorName}` });
+    // Scroll only the photos, so choosing a color never moves the page.
+    const showPreview = () => e_previews.scrollTo({ left: index * e_previews.clientWidth });
     e_previews.append(preview);
     e_colors.append(
       buildOption(
         { checked: colorName === selectedColor, name: "color", value: colorName },
-        { textContent: colorName },
         () => {
           showPreview();
           setSearchParams({ color: colorName });
         },
+        create("img", { alt: "", src: colorUrl }),
+        create("span", {}, colorName),
       ),
     );
-    if (color && colorName === selectedColor) showPreview();
+    if (colorName === selectedColor) selectedPreview = showPreview;
   }
+
+  selectedPreview();
 
   for (const entry of sizes)
     e_sizes.append(
       buildOption(
         { checked: entry.id === selectedSize, name: "size", value: entry.name },
-        { textContent: entry.id, title: entry.name },
         () => setSearchParams({ size: entry.id }),
+        create("abbr", { title: entry.name }, entry.id),
       ),
     );
 
   e_submit.disabled = false;
+  await loadMore(product.id);
 }
 
 function handleAdd(event: SubmitEvent) {
   event.preventDefault();
   const data = new FormData(e_form);
-  e_quantityError.hidden = true;
-  e_quantity.removeAttribute("aria-invalid");
+  const quantity = Number(data.get("quantity"));
+  const message = getQuantityError(quantity);
+  e_quantityError.textContent = message;
+  e_quantityError.hidden = !message;
   e_status.replaceChildren();
+  if (message) {
+    e_quantity.setAttribute("aria-invalid", "true");
+    e_quantity.focus();
+    return;
+  }
+  e_quantity.removeAttribute("aria-invalid");
   try {
     pushCart({
       id: Number(id),
       color: String(data.get("color") ?? ""),
       size: String(data.get("size") ?? ""),
-      quantity: Number(data.get("quantity")),
+      quantity,
     });
-    e_status.replaceChildren("Added to cart. ", create("a", { href: "/cart.html" }, "View Cart"));
+    refreshCartCount();
+    e_status.replaceChildren("Added to cart.", create("a", { className: "button", href: "/cart.html" }, "View Cart"));
   } catch (error) {
-    e_quantityError.textContent = error instanceof Error ? error.message : "Your cart could not be updated.";
-    e_quantityError.hidden = false;
-    e_quantity.setAttribute("aria-invalid", "true");
-    e_quantity.focus();
+    e_status.replaceChildren(error instanceof Error ? error.message : "Your cart could not be updated.");
   }
 }
 
