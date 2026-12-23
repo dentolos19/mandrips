@@ -1,46 +1,57 @@
 main {
-  padding: 1rem 0;
+  padding: var(--gutter);
 }
 
 .content {
   margin: 0 auto;
-  width: 70%;
+  max-width: 44rem;
 }
 
-.table {
-  margin: 0 auto;
-  overflow-x: auto;
+.content ul {
+  margin: 1rem 0 1.5rem;
+  padding-left: 1.25rem;
+}
+
+.content li + li {
+  margin-top: 0.25rem;
 }
 
 table {
-  margin: 0 auto;
-  overflow-x: auto;
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
 }
 
-table th,
-table td {
-  padding: 0.5rem;
-}
-
-table th {
-  color: white;
-  background-color: var(--neutral-600);
-}
-
-table td,
-table th[scope="row"] {
-  color: inherit;
-  font-weight: normal;
+th,
+td {
+  padding: 0.75rem 1rem;
   text-align: left;
-  background-color: var(--neutral-400);
 }
 
-table tr:first-child td {
-  background-color: var(--neutral-600);
+thead th {
+  color: white;
+  background-color: var(--primary-300);
 }
 
-@media (max-width: 768px) {
-  .content {
-    width: 90%;
+tbody th {
+  color: var(--primary-300);
+}
+
+tbody tr {
+  border-bottom: var(--border);
+}
+
+tbody tr:nth-child(even) {
+  background-color: var(--neutral-200);
+}
+
+@media (max-width: 480px) {
+  th,
+  td {
+    padding: 0.75rem 0.5rem;
+  }
+
+  th:first-child {
+    padding-left: 0.75rem;
   }
 }

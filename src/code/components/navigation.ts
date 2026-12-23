@@ -1,3 +1,4 @@
+import { getCartCount } from "../cart.js";
 import { create } from "../utils.js";
 
 const links = [
@@ -9,10 +10,6 @@ const links = [
     title: "Products",
     href: "/products.html",
   },
-  {
-    title: "Cart",
-    href: "/cart.html",
-  },
 ];
 
 /** Cloudflare serves `/products.html` at `/products`, so both spellings name the same page. */
@@ -21,15 +18,37 @@ export function isCurrentPage(href: string, pathname: string) {
   return normalize(href) === normalize(pathname);
 }
 
-export function build() {
-  const e_title = create("div", { className: "title" }, create("a", { href: "/" }, "Mandrips"));
+function buildNavigationLink(title: string, href: string, ...children: Node[]) {
+  const e_link = create("a", { className: "link", href }, title, ...children);
+  if (isCurrentPage(href, location.pathname)) e_link.setAttribute("aria-current", "page");
+  return e_link;
+}
 
-  const e_links = create("div", { className: "links", id: "navigationLinks" });
-  for (const link of links) {
-    const e_link = create("a", { href: link.href }, link.title);
-    if (isCurrentPage(link.href, location.pathname)) e_link.setAttribute("aria-current", "page");
-    e_links.append(e_link);
-  }
+/** Shows how many items the cart holds. Call it after changing the cart. */
+export function refreshCartCount() {
+  const e_count = document.querySelector<HTMLElement>("#cartCount");
+  if (!e_count) return;
+  const count = getCartCount();
+  e_count.hidden = count === 0;
+  e_count.replaceChildren(
+    String(count),
+    create("span", { className: "visually-hidden" }, count === 1 ? " item" : " items"),
+  );
+}
+
+export function build() {
+  const e_title = create(
+    "a",
+    { className: "title", href: "/" },
+    create("img", { alt: "", className: "mark", src: "/assets/logo.svg" }),
+    "Mandrips",
+  );
+
+  const e_links = create(
+    "div",
+    { className: "links", id: "navigationLinks" },
+    ...links.map((link) => buildNavigationLink(link.title, link.href)),
+  );
 
   const e_toggle = create(
     "button",
@@ -39,9 +58,27 @@ export function build() {
   e_toggle.setAttribute("aria-controls", e_links.id);
   e_toggle.setAttribute("aria-expanded", "false");
   e_toggle.setAttribute("aria-label", "Toggle Navigation");
+  const toggle = (open: boolean) => {
+    e_links.classList.toggle("active", open);
+    e_toggle.setAttribute("aria-expanded", String(open));
+  };
+  // The menu opens below the bar but comes before the button in the page, so opening it moves the focus into it.
   e_toggle.addEventListener("click", () => {
-    e_toggle.setAttribute("aria-expanded", String(e_links.classList.toggle("active")));
+    toggle(!e_links.classList.contains("active"));
+    if (e_links.classList.contains("active")) e_links.querySelector("a")?.focus();
+  });
+  e_links.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !e_links.classList.contains("active")) return;
+    toggle(false);
+    e_toggle.focus();
   });
 
-  return create("nav", {}, e_title, e_toggle, e_links);
+  // The cart stays outside the collapsible links, so it is always one tap away.
+  const e_cart = buildNavigationLink(
+    "Cart",
+    "/cart.html",
+    create("span", { className: "count", hidden: true, id: "cartCount" }),
+  );
+
+  return create("nav", {}, e_title, e_links, e_cart, e_toggle);
 }

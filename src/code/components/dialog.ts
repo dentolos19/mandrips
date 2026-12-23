@@ -2,7 +2,10 @@ import { create } from "../utils.js";
 
 let count = 0;
 
-/** Shows a modal dialog and resolves to whether the visitor chose `action`. Escape and Cancel both decline. */
+/**
+ * Shows a modal dialog and resolves to whether the visitor chose `action`. Escape and Cancel both decline. A dialog with
+ * `cancel` confirms a deletion, so its action takes the danger color.
+ */
 export function showDialog({
   title,
   text,
@@ -15,7 +18,11 @@ export function showDialog({
   cancel?: string;
 }) {
   const id = `dialog-${++count}`;
-  const accept = create("button", { className: "primary", type: "submit", value: "accept" }, action);
+  const accept = create(
+    "button",
+    { className: cancel ? "danger" : "primary", type: "submit", value: "accept" },
+    action,
+  );
   const buttons = cancel ? [create("button", { type: "submit", value: "" }, cancel), accept] : [accept];
   const dialog = create(
     "dialog",

@@ -25,6 +25,30 @@ body {
   display: grid;
   grid-template-rows: auto 1fr auto;
   font-family: Inter, sans-serif;
+  line-height: 1.5;
+  color: var(--neutral-600);
+}
+
+h1,
+h2 {
+  color: var(--primary-300);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+a {
+  color: var(--primary-200);
+}
+
+a:hover {
+  color: var(--primary-300);
+}
+
+.heading {
+  margin: 0;
+  font-size: 2rem;
 }
 
 nav {
@@ -33,7 +57,7 @@ nav {
 
 main {
   overflow-y: auto;
-  animation: transition 500ms;
+  animation: transition 200ms;
 }
 
 .concept-notice {

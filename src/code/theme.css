@@ -12,6 +12,7 @@
   --neutral-600: rgb(51, 51, 51);
 
   --error: #b3261e;
+  --error-dark: #7a1a14;
 
   /* Variables */
   --border: 1px solid rgba(128, 128, 128, 0.5);
@@ -19,6 +20,22 @@
   --component-radius: 4px;
   --container-radius: 8px;
 
+  /* Page edges and controls share these, so the logo, content, and touch targets stay aligned. */
+  --control-height: 40px;
+  --gutter: 1.5rem;
+
   --low-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
   --high-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
+}
+
+@media (max-width: 768px) {
+  :root {
+    --gutter: 1rem;
+  }
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  :root {
+    --control-height: 44px;
+  }
 }

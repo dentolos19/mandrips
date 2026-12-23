@@ -64,8 +64,19 @@ export function clearCart() {
   localStorage.removeItem("cart");
 }
 
+export function getQuantityError(quantity: number) {
+  if (Number.isSafeInteger(quantity) && quantity >= 1 && quantity <= maximumQuantity) return "";
+  return `Enter a whole number from 1 to ${maximumQuantity}.`;
+}
+
+export function getCartCount() {
+  return getCart().reduce((sum, item) => sum + item.quantity, 0);
+}
+
 export function pushCart(item: CartItem) {
-  if (!readItem(item)) throw new Error("Enter a quantity of 1 or more.");
+  const message = getQuantityError(item.quantity);
+  if (message) throw new Error(message);
+  if (!readItem(item)) throw new Error("Choose a color and size.");
   const cart = getCart();
   const existing = cart.find((entry) => isSameItem(entry, item));
   if ((existing?.quantity ?? 0) + item.quantity > maximumQuantity)

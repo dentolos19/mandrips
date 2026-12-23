@@ -1,25 +1,29 @@
 dialog {
-  padding: 1.5rem 1rem;
-  max-width: 50%;
+  padding: 1.5rem;
+  width: min(28rem, 100% - 2 * var(--gutter));
   background-color: var(--neutral-100);
   border: var(--border);
   border-radius: var(--container-radius);
   box-shadow: var(--high-shadow);
+  animation: transition 150ms;
+}
+
+dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.5);
+  animation: transition 150ms;
 }
 
 dialog .title {
   margin: 0;
-  text-align: center;
+  font-size: 1.25rem;
+}
+
+dialog p {
+  margin: 0.75rem 0 1.5rem;
 }
 
 dialog .actions {
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
   gap: 0.5rem;
-}
-
-@media (max-width: 768px) {
-  dialog {
-    max-width: 90%;
-  }
 }

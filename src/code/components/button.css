@@ -1,11 +1,16 @@
 button,
 .button {
-  padding: 8px 16px;
+  padding: 0.5rem 1rem;
+  min-width: var(--control-height);
+  min-height: var(--control-height);
   display: inline-flex;
   justify-content: center;
   align-items: center;
+  gap: 0.5rem;
   color: inherit;
   font: inherit;
+  font-weight: 500;
+  line-height: 1.2;
   text-align: center;
   text-decoration: none;
   background-color: var(--neutral-100);
@@ -13,12 +18,18 @@ button,
   border: var(--border);
   border-radius: var(--component-radius);
   box-shadow: var(--low-shadow);
-  transition: all 100ms;
+  transition: background-color 100ms;
 }
 
-button:hover,
+button:enabled:hover,
 .button:hover {
+  color: inherit;
   background-color: var(--neutral-300);
+}
+
+button:enabled:active,
+.button:active {
+  background-color: var(--neutral-400);
 }
 
 button:disabled {
@@ -26,27 +37,29 @@ button:disabled {
   opacity: 0.5;
 }
 
-button.circle {
-  padding: 1rem;
-  aspect-ratio: 1 / 1;
-  border-radius: 50%;
-}
-
 button.primary,
 .button.primary {
   color: white;
   background-color: var(--primary-200);
+  border-color: transparent;
 }
 
-button.primary:hover,
-.button.primary:hover {
+button.primary:enabled:hover,
+.button.primary:hover,
+button.primary:enabled:active,
+.button.primary:active {
+  color: white;
   background-color: var(--primary-300);
 }
 
-@media (max-width: 768px) {
-  button,
-  .button {
-    min-width: 40px;
-    min-height: 40px;
-  }
+button.danger {
+  color: white;
+  background-color: var(--error);
+  border-color: transparent;
+}
+
+button.danger:enabled:hover,
+button.danger:enabled:active {
+  color: white;
+  background-color: var(--error-dark);
 }

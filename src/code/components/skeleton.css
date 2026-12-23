@@ -1,10 +1,13 @@
 .skeleton {
-  background-color: var(--neutral-300);
+  background-color: var(--neutral-400);
   animation: skeleton 1s ease-in-out infinite alternate;
 }
 
 @keyframes skeleton {
+  from {
+    opacity: 0.7;
+  }
   to {
-    background-color: var(--neutral-400);
+    opacity: 0.35;
   }
 }

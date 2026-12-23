@@ -1,5 +1,5 @@
 import { showDialog } from "./components/dialog.js";
-import { build as buildNavigation } from "./components/navigation.js";
+import { build as buildNavigation, refreshCartCount } from "./components/navigation.js";
 import { element } from "./utils.js";
 
 element("head").insertAdjacentHTML(
@@ -13,6 +13,12 @@ element("head").insertAdjacentHTML(
 );
 
 element("nav").replaceWith(buildNavigation());
+refreshCartCount();
+// The cart can change in another tab, or before the browser restores this page as it was left.
+window.addEventListener("storage", refreshCartCount);
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) refreshCartCount();
+});
 element("main").insertAdjacentHTML(
   "afterend",
   `<aside class="concept-notice" aria-label="Notice">Concept app. Not for use in real situations.</aside>`,

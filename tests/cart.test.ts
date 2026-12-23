@@ -1,6 +1,17 @@
 import { afterAll, beforeEach, expect, test } from "bun:test";
 
-import { clearCart, getCart, getCartTotal, maximumQuantity, popCart, priceCart, pushCart, setCart } from "#/code/cart";
+import {
+  clearCart,
+  getCart,
+  getCartCount,
+  getCartTotal,
+  getQuantityError,
+  maximumQuantity,
+  popCart,
+  priceCart,
+  pushCart,
+  setCart,
+} from "#/code/cart";
 
 const storage = new Map<string, string>();
 const previousStorage = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
@@ -75,6 +86,20 @@ test("duplicate and oversized saved items merge into one valid item", () => {
   expect(getCart()).toEqual([{ ...item, quantity: 4 }]);
   storage.set("cart", JSON.stringify([{ ...item, quantity: 1e15 }]));
   expect(getCart()).toEqual([{ ...item, quantity: maximumQuantity }]);
+});
+
+test("the cart count adds up quantities", () => {
+  expect(getCartCount()).toBe(0);
+  setCart([item, { ...item, size: "Large", quantity: 3 }]);
+  expect(getCartCount()).toBe(5);
+});
+
+test("quantities must be whole numbers within the limit", () => {
+  expect([1, maximumQuantity].map(getQuantityError)).toEqual(["", ""]);
+  for (const quantity of [0, -1, 1.5, maximumQuantity + 1, Number.NaN])
+    expect(getQuantityError(quantity)).toBe("Enter a whole number from 1 to 999.");
+  expect(() => pushCart({ ...item, quantity: 1.5 })).toThrow("Enter a whole number");
+  expect(getCart()).toEqual([]);
 });
 
 test("saved carts that are not lists read as empty", () => {
