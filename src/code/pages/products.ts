@@ -1,69 +1,105 @@
+import { filterProducts, getActiveFilters } from "../catalog.js";
 import { buildError, buildMessage } from "../components/message.js";
-import { type ColoredProduct, getProductsColors } from "../database.js";
+import { getProducts, type Product, type ProductColor } from "../database.js";
 import { create, element, formatCents, toCents } from "../utils.js";
-
-const prices: Record<string, (price: number) => boolean> = {
-  all: () => true,
-  low: (price) => price < 10,
-  mid: (price) => price >= 10 && price < 30,
-  high: (price) => price >= 30,
-};
 
 const e_products = element(".products");
 const e_filters = element<HTMLFormElement>(".filters");
+const e_count = element("#productCount");
 const e_toggleButton = element("#toggleButton");
-const e_closeButton = element("#closeButton");
+const e_toggleLabel = element("#toggleLabel");
+const e_resetButton = element("#resetButton");
 
-function buildProduct(product: ColoredProduct) {
-  return create(
+function getProductUrl(product: Product, color: ProductColor) {
+  return `/product.html?${new URLSearchParams({ id: String(product.id), color: color.name })}`;
+}
+
+function buildProduct(product: Product) {
+  const [color] = product.colors as [ProductColor];
+  // The text below names the product, so the image adds nothing for a screen reader.
+  const e_image = create("img", { alt: "", className: "image", src: color.url });
+  const e_link = create(
     "a",
-    {
-      className: "product",
-      href: `/product.html?${new URLSearchParams({ id: String(product.id), color: product.colorName })}`,
-    },
-    create("img", { src: product.colorUrl, alt: `${product.name} — ${product.colorName}` }),
-    create("div", { className: "price" }, formatCents(toCents(product.price))),
+    { className: "link", href: getProductUrl(product, color) },
+    e_image,
+    create("span", { className: "name" }, product.name),
+    create("span", { className: "price" }, formatCents(toCents(product.price))),
   );
+  if (product.colors.length === 1) return create("article", { className: "product" }, e_link);
+
+  const e_colors = create("div", { className: "colors" });
+  for (const color of product.colors) {
+    const e_color = create(
+      "a",
+      { href: getProductUrl(product, color), title: color.name },
+      create("img", { alt: `${product.name} in ${color.name}`, src: color.url }),
+    );
+    const preview = () => {
+      e_image.src = color.url;
+      e_link.href = e_color.href;
+    };
+    e_color.addEventListener("pointerenter", preview);
+    e_color.addEventListener("focus", preview);
+    e_colors.append(e_color);
+  }
+  return create("article", { className: "product" }, e_link, e_colors);
 }
 
 function buildEmpty() {
   const button = create("button", { className: "primary", type: "button" }, "Reset Filters");
   button.addEventListener("click", () => {
-    e_filters.reset();
-    refreshProducts();
+    resetFilters();
+    e_toggleButton.focus();
   });
   return buildMessage({ title: "No Products Found", text: "No products match these filters.", actions: [button] });
 }
 
 async function loadProducts() {
-  const products = await getProductsColors();
+  const products = await getProducts();
   const filters = new FormData(e_filters);
-  const types = filters.getAll("type");
-  const isPriceIncluded = prices[String(filters.get("price"))] ?? (() => true);
-  const matches = products.filter((product) => types.includes(product.type) && isPriceIncluded(product.price));
+  const matches = filterProducts(products, filters);
+  const active = getActiveFilters(filters);
+  e_toggleLabel.textContent = active.size > 0 ? `Filters (${active.size})` : "Filters";
+  e_count.textContent = `${matches.length} ${matches.length === 1 ? "product" : "products"}`;
   e_products.replaceChildren(...(matches.length > 0 ? matches.map(buildProduct) : [buildEmpty()]));
+  // The address holds the filters, so they survive a reload or a return from a product.
+  history.replaceState(null, "", active.size > 0 ? `?${active}` : location.pathname);
 }
 
 function refreshProducts() {
   loadProducts()
     .catch(() => {
+      e_count.textContent = "";
       e_products.replaceChildren(buildError("The products could not load.", refreshProducts));
     })
     .finally(() => e_products.removeAttribute("aria-busy"));
+}
+
+function resetFilters() {
+  e_filters.reset();
+  refreshProducts();
+}
+
+/** Applies the filters in the address. Values the form does not know leave it on its defaults. */
+function readFilters() {
+  const params = new URLSearchParams(location.search);
+  e_filters.reset();
+  for (const input of e_filters.querySelectorAll("input"))
+    if (params.getAll(input.name).includes(input.value)) input.checked = true;
 }
 
 function handleToggle() {
   e_toggleButton.setAttribute("aria-expanded", String(!e_filters.classList.toggle("hidden")));
 }
 
+e_filters.addEventListener("change", refreshProducts);
 e_filters.addEventListener("submit", (event) => {
   event.preventDefault();
-  refreshProducts();
-});
-e_toggleButton.addEventListener("click", handleToggle);
-e_closeButton.addEventListener("click", () => {
   handleToggle();
   e_toggleButton.focus();
 });
+e_resetButton.addEventListener("click", resetFilters);
+e_toggleButton.addEventListener("click", handleToggle);
 
+readFilters();
 refreshProducts();

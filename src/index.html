@@ -15,18 +15,65 @@
       <!-- To be added by JavaScript -->
     </nav>
     <main>
-      <section>
-        <video autoplay muted loop playsinline aria-hidden="true" tabindex="-1">
-          <source
-            src="https://image.uniqlo.com/UQ/ST3/sg/imagesother/L1VideoClips/SUW_UltraStretchAIRismJoggerPantsVideo_PC.mp4"
-          />
-        </video>
-        <div class="content intro">
-          <div>
-            <h1><img class="logo" src="/assets/logo.svg" alt="Mandrips" /></h1>
-            <p class="tagline">It fits. It drips.</p>
-          </div>
+      <section class="hero">
+        <div class="intro">
+          <h1 class="tagline">
+            <span class="visually-hidden">Mandrips.</span>
+            <span class="line">It fits.</span>
+            <span class="line">It drips.</span>
+          </h1>
+          <a class="button primary" href="/products.html">Shop Products</a>
         </div>
+        <div class="footage">
+          <video autoplay muted loop playsinline aria-hidden="true" tabindex="-1">
+            <source
+              src="https://image.uniqlo.com/UQ/ST3/sg/imagesother/L1VideoClips/SUW_UltraStretchAIRismJoggerPantsVideo_PC.mp4"
+            />
+          </video>
+          <div class="drips" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          <button id="playbackButton" class="playback" type="button" hidden></button>
+        </div>
+      </section>
+      <section class="types">
+        <h2>Shop by Type</h2>
+        <ul>
+          <li>
+            <a href="/products.html?type=shirt">
+              <img src="/assets/clothes/1/natural.webp" alt="" width="750" height="750" />
+              T-Shirts
+            </a>
+          </li>
+          <li>
+            <a href="/products.html?type=polo">
+              <img src="/assets/clothes/9/blue.webp" alt="" width="750" height="750" />
+              Polo Shirts
+            </a>
+          </li>
+          <li>
+            <a href="/products.html?type=hoodie">
+              <img src="/assets/clothes/2/blue.webp" alt="" width="750" height="750" />
+              Hoodies
+            </a>
+          </li>
+          <li>
+            <a href="/products.html?type=sweater">
+              <img src="/assets/clothes/8/red.webp" alt="" width="750" height="750" />
+              Sweaters
+            </a>
+          </li>
+          <li>
+            <a href="/products.html?type=hat">
+              <img src="/assets/clothes/3/olive.webp" alt="" width="750" height="750" />
+              Hats
+            </a>
+          </li>
+          <li>
+            <a href="/products.html?type=pants">
+              <img src="/assets/clothes/4/navy.webp" alt="" width="750" height="750" />
+              Pants
+            </a>
+          </li>
+        </ul>
       </section>
     </main>
   </body>
