@@ -6,7 +6,7 @@ const transpiler = new Bun.Transpiler({ loader: "ts", target: "browser" });
 
 async function build() {
   await rm("dist", { recursive: true, force: true });
-  await cp("src", "dist", { recursive: true, filter: (path) => !path.endsWith(".ts") });
+  await cp("src", "dist", { recursive: true, filter: (path) => !path.endsWith(".ts") && !path.endsWith(".DS_Store") });
   for (const path of await readdir("src/code", { recursive: true })) {
     if (!path.endsWith(".ts")) continue;
     const output = join("dist/code", path.replace(/\.ts$/, ".js"));

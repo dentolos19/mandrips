@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { readdir } from "node:fs/promises";
+import { readdir, rm } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 
 test("browser assets retain their URLs and every emitted module import resolves", async () => {
@@ -31,4 +31,20 @@ test("the build emits the 404 page and cache rules whose paths match real files"
     const prefix = line.trim().replace(/\*$/, "").slice(1);
     expect(paths.some((path) => path.startsWith(prefix) && path !== prefix.replace(/\/$/, ""))).toBe(true);
   }
+});
+
+test("the build leaves out macOS folder files, which list every file name", async () => {
+  await Bun.write("src/assets/.DS_Store", "");
+  try {
+    const build = Bun.spawn(["bun", "scripts/build.ts"], { stdout: "pipe", stderr: "pipe" });
+    expect(await build.exited).toBe(0);
+    expect(await Bun.file("dist/assets/.DS_Store").exists()).toBe(false);
+  } finally {
+    await rm("src/assets/.DS_Store", { force: true });
+  }
+});
+
+test("no published photo carries camera metadata", async () => {
+  for await (const path of new Bun.Glob("src/assets/**/*.{jpg,jpeg}").scan())
+    expect(Buffer.from(await Bun.file(path).arrayBuffer()).includes("Exif\0\0")).toBe(false);
 });
