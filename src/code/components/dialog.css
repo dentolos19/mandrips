@@ -1,11 +1,21 @@
 dialog {
-  padding: 1rem;
+  padding: 1.5rem 1rem;
   max-width: 50%;
   background-color: var(--neutral-100);
-  outline: none;
   border: var(--border);
   border-radius: var(--container-radius);
   box-shadow: var(--high-shadow);
+}
+
+dialog .title {
+  margin: 0;
+  text-align: center;
+}
+
+dialog .actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
 }
 
 @media (max-width: 768px) {

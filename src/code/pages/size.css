@@ -24,11 +24,19 @@ table td {
 
 table th {
   color: white;
-  background-color: #333;
+  background-color: var(--neutral-600);
 }
 
-table td {
-  background-color: #ccc;
+table td,
+table th[scope="row"] {
+  color: inherit;
+  font-weight: normal;
+  text-align: left;
+  background-color: var(--neutral-400);
+}
+
+table tr:first-child td {
+  background-color: var(--neutral-600);
 }
 
 @media (max-width: 768px) {

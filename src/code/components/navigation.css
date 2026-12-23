@@ -3,7 +3,7 @@ nav {
   display: grid;
   grid-template-columns: 1fr auto;
   color: white;
-  background-color: #333;
+  background-color: var(--neutral-600);
   overflow: hidden;
 }
 
@@ -15,6 +15,12 @@ nav a {
   align-items: center;
   color: inherit;
   text-decoration: inherit;
+}
+
+nav a:focus-visible,
+nav button:focus-visible {
+  outline-color: white;
+  outline-offset: -4px;
 }
 
 nav .title {
@@ -36,13 +42,13 @@ nav .links a {
   transition: all 250ms;
 }
 
-nav .links a.active {
-  background-color: var(--primary-100);
+nav .links a[aria-current="page"] {
+  background-color: var(--primary-200);
 }
 
 nav .links a:hover {
   color: black;
-  background-color: #ddd;
+  background-color: var(--neutral-400);
 }
 
 nav .toggle {

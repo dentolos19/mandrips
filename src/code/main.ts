@@ -1,3 +1,4 @@
+import { showDialog } from "./components/dialog.js";
 import { build as buildNavigation } from "./components/navigation.js";
 import { element } from "./utils.js";
 
@@ -13,29 +14,27 @@ element("head").insertAdjacentHTML(
 
 element("nav").replaceWith(buildNavigation());
 
-const disclaimerRead = localStorage.getItem("disclaimerAccepted") === "true";
-if (!disclaimerRead) {
-  element("body").insertAdjacentHTML(
-    "beforeend",
-    `
-<dialog class="disclaimer">
-  <form method="dialog">
-    <h1 class="title">Disclaimer</h1>
-    <p>
-      This is a non-commercial project and is not affiliated with Uniqlo.
-      The images and products displayed on this website are for
-      demonstration purposes only. All rights reserved by the respective
-      owners.
-    </p>
-    <div class="actions">
-      <button type="submit" autofocus>I understand</button>
-    </div>
-  </form>
-</dialog>
-    `,
-  );
-  element<HTMLDialogElement>(".disclaimer").showModal();
-  element(".disclaimer form").addEventListener("submit", () => {
-    localStorage.setItem("disclaimerAccepted", "true");
-  });
+// Browsers that block site storage throw on access; the disclaimer then shows on every page.
+function isDisclaimerAccepted() {
+  try {
+    return localStorage.getItem("disclaimerAccepted") === "true";
+  } catch {
+    return false;
+  }
 }
+
+async function showDisclaimer() {
+  const accepted = await showDialog({
+    title: "Disclaimer",
+    text: "This is a non-commercial project and is not affiliated with Uniqlo. The images and products displayed on this website are for demonstration purposes only. All rights reserved by the respective owners.",
+    action: "I Understand",
+  });
+  if (!accepted) return;
+  try {
+    localStorage.setItem("disclaimerAccepted", "true");
+  } catch {
+    // The disclaimer shows again on the next page.
+  }
+}
+
+if (!isDisclaimerAccepted()) showDisclaimer();

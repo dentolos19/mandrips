@@ -1,0 +1,23 @@
+.message {
+  padding: 1rem;
+  margin: auto;
+  grid-column: 1 / -1;
+  text-align: center;
+}
+
+.message .title {
+  margin: 0 0 1rem;
+  font-size: 2rem;
+}
+
+.message p {
+  margin: 0;
+}
+
+.message .actions {
+  margin-top: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}

@@ -5,6 +5,7 @@ main {
 section {
   height: 100%;
   position: relative;
+  background-color: var(--neutral-600);
   scroll-snap-align: start;
 }
 
@@ -25,6 +26,10 @@ section > .content {
 .intro {
   display: grid;
   place-items: center;
+}
+
+.intro h1 {
+  margin: 0;
 }
 
 .intro .logo {

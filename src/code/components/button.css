@@ -1,5 +1,13 @@
-button {
+button,
+.button {
   padding: 8px 16px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
   background-color: var(--neutral-100);
   cursor: pointer;
   border: var(--border);
@@ -8,8 +16,14 @@ button {
   transition: all 100ms;
 }
 
-button:hover {
+button:hover,
+.button:hover {
   background-color: var(--neutral-300);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 button.circle {
@@ -18,11 +32,21 @@ button.circle {
   border-radius: 50%;
 }
 
-button.primary {
+button.primary,
+.button.primary {
   color: white;
-  background-color: var(--primary-100);
+  background-color: var(--primary-200);
 }
 
-button.primary:hover {
+button.primary:hover,
+.button.primary:hover {
   background-color: var(--primary-300);
+}
+
+@media (max-width: 768px) {
+  button,
+  .button {
+    min-width: 40px;
+    min-height: 40px;
+  }
 }
