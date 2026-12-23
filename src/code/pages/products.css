@@ -46,7 +46,7 @@ main:has(.filters.hidden) {
 
 .filter-button {
   position: absolute;
-  bottom: 2rem;
+  bottom: 3.5rem;
   right: 2rem;
   font-size: 1.5rem;
 }
@@ -122,7 +122,7 @@ main:has(.filters.hidden) {
   }
 
   .filter-button {
-    bottom: 1rem;
+    bottom: 2.5rem;
     right: 1rem;
   }
 

@@ -13,6 +13,10 @@ element("head").insertAdjacentHTML(
 );
 
 element("nav").replaceWith(buildNavigation());
+element("main").insertAdjacentHTML(
+  "afterend",
+  `<aside class="concept-notice" aria-label="Notice">Concept app. Not for use in real situations.</aside>`,
+);
 
 // Browsers that block site storage throw on access; the disclaimer then shows on every page.
 function isDisclaimerAccepted() {

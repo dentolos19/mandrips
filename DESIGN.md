@@ -27,6 +27,7 @@ Tokens are defined in [`theme.css`](src/code/theme.css):
 - The body is a full-height grid with the navigation bar on top and a scrollable `main` that fades in on load.
 - The navigation links to Home, Products, and Cart, and marks the current page's link with `aria-current`.
 - Below 768px, controls are at least 40px tall. Animation, smooth scrolling, and the home video stop when the visitor prefers reduced motion.
+- Every page ends with a slim notice that the app is a concept, not for use in real situations. It is the last row of the page grid, so it never covers content.
 
 ## Components
 
