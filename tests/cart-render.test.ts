@@ -31,10 +31,9 @@ if (scenario === "clear-before-load" || scenario === "unavailable-only") {
   }
 
   const elements = new Map(
-    [".items", "#subtotal", "#estimatedTax", "#total", "#checkoutButton", "#clearButton"].map((selector) => [
-      selector,
-      new TestElement(),
-    ]),
+    [".heading", ".items", "#cartError", "#checkoutButton", "#clearButton", "#subtotal", "#tax", "#total"].map(
+      (selector) => [selector, new TestElement()],
+    ),
   );
   const itemList = elements.get(".items");
   const checkout = elements.get("#checkoutButton");

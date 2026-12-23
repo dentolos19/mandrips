@@ -15,10 +15,13 @@
       <!-- To be added by JavaScript -->
     </nav>
     <main>
-      <h1 class="visually-hidden">Cart</h1>
-      <div class="items" aria-busy="true">
-        <div class="item skeleton"></div>
-        <div class="item skeleton"></div>
+      <div class="content">
+        <h1 class="heading" tabindex="-1">Cart</h1>
+        <p id="cartError" class="error" role="alert" hidden></p>
+        <div class="items" aria-busy="true">
+          <div class="item skeleton"></div>
+          <div class="item skeleton"></div>
+        </div>
       </div>
       <div class="details">
         <h2 class="title">Order Summary</h2>
@@ -30,12 +33,12 @@
             </span>
           </div>
           <div class="category">
-            <span class="name">Estimated Tax</span>
-            <span id="estimatedTax" class="value">
+            <span class="name">Tax (9%)</span>
+            <span id="tax" class="value">
               <!-- To be added by JavaScript -->
             </span>
           </div>
-          <div class="category">
+          <div class="category total">
             <span class="name">Total</span>
             <span id="total" class="value">
               <!-- To be added by JavaScript -->

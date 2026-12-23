@@ -10,6 +10,7 @@ import {
 } from "../cart.js";
 import { showDialog } from "../components/dialog.js";
 import { buildError, buildLink, buildMessage } from "../components/message.js";
+import { refreshCartCount } from "../components/navigation.js";
 import { getProductsColors } from "../database.js";
 import { create, element, formatCents } from "../utils.js";
 
@@ -17,8 +18,10 @@ type CartLine = ReturnType<typeof priceCart>["lines"][number];
 
 const e_items = element(".items");
 const e_subtotal = element("#subtotal");
-const e_estimatedTax = element("#estimatedTax");
+const e_tax = element("#tax");
 const e_total = element("#total");
+const e_heading = element(".heading");
+const e_error = element("#cartError");
 const e_checkoutButton = element<HTMLButtonElement>("#checkoutButton");
 const e_clearButton = element<HTMLButtonElement>("#clearButton");
 
@@ -33,6 +36,12 @@ function buildAction(item: CartItem, icon: string, label: string, handle: () => 
 function buildItem({ item, product, price }: CartLine) {
   const increment = buildAction(item, "plus", "Increase Quantity", () => changeQuantity(item, 1));
   increment.disabled = item.quantity >= maximumQuantity;
+  const quantity = create(
+    "span",
+    { className: "quantity" },
+    create("span", { className: "visually-hidden" }, "Quantity: "),
+    String(item.quantity),
+  );
 
   return create(
     "div",
@@ -49,20 +58,47 @@ function buildItem({ item, product, price }: CartLine) {
         },
         product.name,
       ),
-      create("div", { className: "subtitle" }, `${product.colorName} • ${item.size} • Quantity: ${item.quantity}`),
-      create(
-        "div",
-        { className: "actions" },
-        increment,
-        buildAction(item, "minus", "Decrease Quantity", () => {
-          if (item.quantity === 1) removeItem(item, product.name);
-          else changeQuantity(item, -1);
-        }),
-        buildAction(item, "trash", "Delete", () => removeItem(item, product.name)),
-      ),
+      create("div", { className: "subtitle" }, `${product.colorName}, ${item.size}`),
+    ),
+    create(
+      "div",
+      { className: "actions" },
+      buildAction(item, "minus", "Decrease Quantity", () => {
+        if (item.quantity === 1) removeItem(item, product.name);
+        else changeQuantity(item, -1);
+      }),
+      quantity,
+      increment,
+      buildAction(item, "trash", "Delete", () => removeItem(item, product.name)),
     ),
     create("div", { className: "price" }, formatCents(price)),
   );
+}
+
+function buildUnavailable(items: CartItem[]) {
+  const button = create("button", { type: "button" }, "Remove Them");
+  button.addEventListener("click", () => {
+    updateCart(() => items.forEach(popCart));
+    e_heading.focus();
+  });
+  return create(
+    "div",
+    { className: "unavailable" },
+    create("p", {}, "Some products in your cart are unavailable, so the total leaves them out."),
+    button,
+  );
+}
+
+/** Saves a change to the cart, then shows it. The browser can refuse to save when site storage is full or blocked. */
+function updateCart(change: () => void) {
+  e_error.hidden = true;
+  try {
+    change();
+  } catch (error) {
+    e_error.textContent = error instanceof Error ? error.message : "Your cart could not be updated.";
+    e_error.hidden = false;
+  }
+  refreshCart();
 }
 
 async function loadCart() {
@@ -70,10 +106,11 @@ async function loadCart() {
   const cart = getCart();
   const { lines, subtotal, tax, total } = priceCart(cart, products);
   e_subtotal.textContent = formatCents(subtotal);
-  e_estimatedTax.textContent = formatCents(tax);
+  e_tax.textContent = formatCents(tax);
   e_total.textContent = formatCents(total);
   e_checkoutButton.disabled = lines.length === 0;
   e_clearButton.disabled = cart.length === 0;
+  refreshCartCount();
 
   if (cart.length === 0) {
     e_items.replaceChildren(
@@ -90,7 +127,7 @@ async function loadCart() {
   const focused = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.action : undefined;
   const items = lines.map(buildItem);
   if (lines.length !== cart.length)
-    items.unshift(create("p", {}, "Some saved products are unavailable. Clear your cart to remove them."));
+    items.unshift(buildUnavailable(cart.filter((item) => !lines.some((line) => isSameItem(line.item, item)))));
   e_items.replaceChildren(...items);
   if (focused) [...e_items.querySelectorAll("button")].find((button) => button.dataset.action === focused)?.focus();
 }
@@ -104,13 +141,13 @@ function refreshCart() {
 }
 
 function changeQuantity(item: CartItem, change: number) {
-  const cart = getCart();
-  const current = cart.find((entry) => isSameItem(entry, item));
-  if (current) {
+  updateCart(() => {
+    const cart = getCart();
+    const current = cart.find((entry) => isSameItem(entry, item));
+    if (!current) return;
     current.quantity = Math.min(Math.max(current.quantity + change, 1), maximumQuantity);
     setCart(cart);
-  }
-  refreshCart();
+  });
 }
 
 async function removeItem(item: CartItem, name: string) {
@@ -121,8 +158,9 @@ async function removeItem(item: CartItem, name: string) {
     cancel: "Cancel",
   });
   if (!confirmed) return;
-  popCart(item);
-  refreshCart();
+  updateCart(() => popCart(item));
+  // The button that opened the dialog is gone, so keep the focus on the page.
+  e_heading.focus();
 }
 
 async function handleClear() {
@@ -133,8 +171,8 @@ async function handleClear() {
     cancel: "Cancel",
   });
   if (!confirmed) return;
-  clearCart();
-  refreshCart();
+  updateCart(clearCart);
+  e_heading.focus();
 }
 
 e_checkoutButton.addEventListener("click", () => {
@@ -145,5 +183,7 @@ e_clearButton.addEventListener("click", handleClear);
 window.addEventListener("pageshow", (event) => {
   if (event.persisted) refreshCart();
 });
+// Another tab changed the cart.
+window.addEventListener("storage", refreshCart);
 
 refreshCart();
