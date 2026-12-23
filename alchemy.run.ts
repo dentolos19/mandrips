@@ -24,10 +24,7 @@ const names = Effect.gen(function* () {
 });
 
 /** Only production is protected, so a test stage can still be destroyed. */
-const protectProduction = Effect.gen(function* () {
-  const { stage } = yield* Stack;
-  return stage === productionStage;
-});
+const protectProduction = Alchemy.RemovalPolicy.protect(Effect.map(Stack, ({ stage }) => stage === productionStage));
 
 export const App = Effect.gen(function* () {
   const { stage } = yield* Stack;
@@ -53,7 +50,7 @@ export const App = Effect.gen(function* () {
       traces: { enabled: true },
       issues: { enabled: true },
     },
-  }).pipe(Alchemy.RemovalPolicy.protect(protectProduction));
+  }).pipe(protectProduction);
 });
 
 export default Alchemy.Stack(
