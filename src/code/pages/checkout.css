@@ -108,12 +108,12 @@ form {
 
 fieldset {
   margin: 0;
-  padding: 1.25rem;
+  padding: 1.125rem;
   min-width: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-  border: var(--border);
+  gap: 0.875rem 1rem;
+  border: 1px solid var(--neutral-400);
   border-radius: var(--container-radius);
 }
 

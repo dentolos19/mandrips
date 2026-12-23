@@ -83,7 +83,7 @@ function buildLine({ item, product, price }: ReturnType<typeof priceCart>["lines
       "div",
       {},
       create("div", { className: "name" }, product.name),
-      create("div", { className: "subtitle" }, `${product.colorName}, ${item.size}, Quantity ${item.quantity}`),
+      create("div", { className: "subtitle" }, `${product.colorName}, ${item.size}, Quantity\u00a0${item.quantity}`),
     ),
     create("div", { className: "price" }, formatCents(price)),
   );

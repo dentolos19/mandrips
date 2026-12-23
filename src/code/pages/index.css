@@ -1,5 +1,5 @@
 .hero {
-  min-height: 82%;
+  min-height: 58%;
   display: grid;
   grid-template-columns: minmax(24rem, 2fr) 3fr;
 }
@@ -101,12 +101,12 @@
 }
 
 .types {
-  padding: 2.5rem var(--gutter) 3.5rem;
+  padding: 1.5rem var(--gutter) 2.5rem;
 }
 
 .types h2 {
-  margin: 0 0 1.25rem;
-  font-size: 1.75rem;
+  margin: 0 0 0.875rem;
+  font-size: 1.5rem;
 }
 
 .types ul {
@@ -132,7 +132,7 @@
 .types img {
   width: 100%;
   height: auto;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
   display: block;
   background-color: var(--neutral-300);
   border-radius: var(--container-radius);
