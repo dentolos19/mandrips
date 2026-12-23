@@ -20,7 +20,7 @@ The site is plain HTML, CSS, and TypeScript browser modules with no framework or
 - [TypeScript](https://www.typescriptlang.org) for browser modules, compiled without bundling.
 - [Cloudflare Workers](https://developers.cloudflare.com/workers) for hosting the static assets.
 - [Alchemy](https://alchemy.run) for deploying the Worker.
-- [Font Awesome](https://fontawesome.com) for icons.
+- [Font Awesome](https://fontawesome.com) for icons and [Inter](https://rsms.me/inter) for text, both served from the site.
 
 ## Getting Started
 

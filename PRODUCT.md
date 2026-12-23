@@ -15,7 +15,7 @@ Mandrips is a demonstration online clothing store with the tagline "It fits. It 
 - **Catalog**: Lists products from [`src/database/products.json`](src/database/products.json), with filters by type (shirts, polos, hoodies, sweaters, hats, and pants) and by price range.
 - **Product page**: Shows a product with selectable colors and sizes.
 - **Size guide**: A product size guide page.
-- **Cart**: Stores items in the browser's local storage and shows the total.
+- **Cart**: Stores items in the browser's local storage and shows the total. Prices include 9% tax. An item's quantity is limited to 999.
 - **Checkout**: A form for name, email, address, and card details that clears the cart and generates an order number.
 - **Order completion**: A receipt page showing the customer, order number, date, payment type, and total.
 
@@ -26,4 +26,4 @@ Mandrips is a demonstration online clothing store with the tagline "It fits. It 
 ### Out of Scope
 
 - There is no backend, database, or user account; all state stays in the browser.
-- Checkout does not process payments or submit card details anywhere.
+- Checkout does not process payments. Card details never leave the page: they are not sent, saved, or put on the receipt.

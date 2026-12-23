@@ -23,6 +23,8 @@ Static HTML pages with plain CSS and TypeScript browser modules, built by a cust
 
 - Author browser modules in `src/code/**/*.ts` and reference them from pages by their `/code/*.js` URLs.
 - Use relative `.js` imports between browser modules, since they are not bundled; use `#/*` only in tests and scripts. See [0001](docs/decisions/0001-custom-bun-build-with-cf-cli.md).
+- Keep every script, style, font, and image on the site, and never write inline `style` attributes, `<style>`, or inline scripts: the policy in [`src/_headers`](src/_headers) blocks them. See [Response Headers](docs/guides/deployment.md#response-headers).
+- Never give the card inputs in `src/checkout.html` a `name`, so no form submission can include them.
 - Declare the Worker and its asset routing in [`alchemy.run.ts`](alchemy.run.ts). The site reads no secrets, so keep `.env.template` and Infisical out until it does. See [0004](docs/decisions/0004-deploy-with-alchemy.md).
 
 ## Documentation

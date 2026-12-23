@@ -24,7 +24,15 @@ The site reads no secrets, so it has no Infisical project and no `.env.template`
 
 A path without a matching file serves [`404.html`](../../src/404.html) with a 404 (`notFoundHandling: "404-page"`). No page relies on a fallback: every link and redirect names a real `.html` file or `/`. HTML handling is Cloudflare's default, `auto-trailing-slash`, so `/products` serves `products.html`.
 
-[`src/_headers`](../../src/_headers) sets the cache rules, and the build copies it into `dist`. Images under `/assets/` cache for a day. Pages, scripts, styles, and data keep Cloudflare's default of revalidating on every request. Nothing is `immutable`, because no file name carries a content hash, and the unhashed modules import each other, so a cached copy could mismatch a newer one. To add redirects, put a `_redirects` file in `src` the same way.
+To add redirects, put a `_redirects` file in `src`; the build copies it into `dist`.
+
+## Response Headers
+
+[`src/_headers`](../../src/_headers) sets the security headers and cache rules, and the build copies it into `dist`. `alchemy dev` reads it only at startup, so restart `just start` after editing it.
+
+The content security policy allows only same-origin scripts, styles, fonts, and images, plus the home page video from `image.uniqlo.com`. `form-action 'none'` blocks every native form submission; dialogs with `method="dialog"` still work. Cloudflare features that inject scripts, such as Web Analytics or Rocket Loader, would be blocked until the policy allows them.
+
+Images under `/assets/` cache for a day. Pages, scripts, styles, and data keep Cloudflare's default of revalidating on every request. Nothing is `immutable`, because no file name carries a content hash, and the unhashed modules import each other, so a cached copy could mismatch a newer one.
 
 ## Production Protection
 
