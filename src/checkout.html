@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mandrips</title>
+    <title>Checkout | Mandrips</title>
+    <meta name="description" content="Place a demonstration order. No payment is taken." />
     <link rel="stylesheet" href="/code/common.css" />
     <link rel="stylesheet" href="/code/pages/checkout.css" />
     <script type="module" src="/code/main.js"></script>
@@ -14,56 +15,168 @@
       <!-- To be added by JavaScript -->
     </nav>
     <main>
+      <h1 class="visually-hidden">Checkout</h1>
       <form>
         <fieldset class="personal-info">
-          <label class="first-name">
-            <div>First Name</div>
-            <input type="text" name="firstName" placeholder="John" required />
-          </label>
-          <label class="last-name">
-            <div>Last Name</div>
-            <input type="text" name="lastName" placeholder="Doe" required />
-          </label>
-          <label class="email">
-            <div>Email Address</div>
-            <input type="email" name="email" placeholder="john.doe@nyp.sg" required />
-          </label>
+          <legend class="visually-hidden">Personal Information</legend>
+          <div class="field first-name">
+            <label for="firstName">First Name</label>
+            <input
+              id="firstName"
+              type="text"
+              name="firstName"
+              placeholder="John"
+              autocomplete="given-name"
+              data-error="Enter your first name."
+              aria-describedby="firstNameError"
+              required
+            />
+            <p id="firstNameError" class="error" hidden></p>
+          </div>
+          <div class="field last-name">
+            <label for="lastName">Last Name</label>
+            <input
+              id="lastName"
+              type="text"
+              name="lastName"
+              placeholder="Doe"
+              autocomplete="family-name"
+              data-error="Enter your last name."
+              aria-describedby="lastNameError"
+              required
+            />
+            <p id="lastNameError" class="error" hidden></p>
+          </div>
+          <div class="field email">
+            <label for="email">Email Address</label>
+            <input
+              id="email"
+              type="email"
+              name="email"
+              placeholder="john.doe@nyp.sg"
+              autocomplete="email"
+              data-error="Enter an email address, such as john.doe@nyp.sg."
+              aria-describedby="emailError"
+              required
+            />
+            <p id="emailError" class="error" hidden></p>
+          </div>
         </fieldset>
         <fieldset class="shipping-info">
-          <label class="address1">
-            <div>Address Line 1</div>
-            <input type="text" name="addressLine1" placeholder="420 Singapore Street 69" required />
-          </label>
-          <label class="address2">
-            <div>Address Line 2</div>
-            <input type="text" name="addressLine2" placeholder="#69-420" />
-          </label>
-          <label class="city">
-            <div>City</div>
-            <input type="text" name="cityName" placeholder="Singapore" required />
-          </label>
-          <label class="postal">
-            <div>Postal Code</div>
-            <input type="number" name="postalCode" placeholder="123456" required />
-          </label>
+          <legend class="visually-hidden">Shipping Address</legend>
+          <div class="field address1">
+            <label for="addressLine1">Address Line 1</label>
+            <input
+              id="addressLine1"
+              type="text"
+              name="addressLine1"
+              placeholder="420 Singapore Street 69"
+              autocomplete="address-line1"
+              data-error="Enter your address."
+              aria-describedby="addressLine1Error"
+              required
+            />
+            <p id="addressLine1Error" class="error" hidden></p>
+          </div>
+          <div class="field address2">
+            <label for="addressLine2">Address Line 2 (Optional)</label>
+            <input
+              id="addressLine2"
+              type="text"
+              name="addressLine2"
+              placeholder="#69-420"
+              autocomplete="address-line2"
+              aria-describedby="addressLine2Error"
+            />
+            <p id="addressLine2Error" class="error" hidden></p>
+          </div>
+          <div class="field city">
+            <label for="cityName">City</label>
+            <input
+              id="cityName"
+              type="text"
+              name="cityName"
+              placeholder="Singapore"
+              autocomplete="address-level2"
+              data-error="Enter your city."
+              aria-describedby="cityNameError"
+              required
+            />
+            <p id="cityNameError" class="error" hidden></p>
+          </div>
+          <div class="field postal">
+            <label for="postalCode">Postal Code</label>
+            <input
+              id="postalCode"
+              type="text"
+              name="postalCode"
+              placeholder="123456"
+              autocomplete="postal-code"
+              inputmode="numeric"
+              pattern="[0-9]{3,10}"
+              data-error="Enter a postal code of 3 to 10 digits."
+              aria-describedby="postalCodeError"
+              required
+            />
+            <p id="postalCodeError" class="error" hidden></p>
+          </div>
         </fieldset>
         <fieldset class="payment-info">
-          <label class="card-number">
-            <div>Card Number</div>
-            <input type="number" name="cardNumber" placeholder="1234567890123456" maxlength="16" required />
-          </label>
-          <label class="expiry">
-            <div>Expiry</div>
-            <input type="month" name="expiryDate" required />
-          </label>
-          <label class="cvv">
-            <div>CVV</div>
-            <input type="number" name="cvv" placeholder="123" maxlength="3" required />
-          </label>
+          <legend class="visually-hidden">Payment Details</legend>
+          <!-- These inputs have no `name`, so no form submission can ever include them. -->
+          <p class="notice">
+            This is a demonstration, so use made-up card details. They stay on this page and are never sent or saved.
+          </p>
+          <div class="field card-number">
+            <label for="cardNumber">Card Number</label>
+            <input
+              id="cardNumber"
+              type="text"
+              placeholder="1234567890123456"
+              autocomplete="off"
+              inputmode="numeric"
+              pattern="[0-9 ]{13,23}"
+              data-error="Enter a made-up card number of 13 to 19 digits."
+              aria-describedby="cardNumberError"
+              required
+            />
+            <p id="cardNumberError" class="error" hidden></p>
+          </div>
+          <div class="field expiry">
+            <label for="expiryDate">Expiry</label>
+            <input
+              id="expiryDate"
+              type="text"
+              placeholder="MM/YY"
+              autocomplete="off"
+              inputmode="numeric"
+              pattern="(0[1-9]|1[0-2])/?[0-9]{2}"
+              data-error="Enter a month and year, such as 08/30."
+              aria-describedby="expiryDateError"
+              required
+            />
+            <p id="expiryDateError" class="error" hidden></p>
+          </div>
+          <div class="field cvv">
+            <label for="cvv">CVV</label>
+            <input
+              id="cvv"
+              type="text"
+              placeholder="123"
+              autocomplete="off"
+              inputmode="numeric"
+              pattern="[0-9]{3,4}"
+              data-error="Enter 3 or 4 digits."
+              aria-describedby="cvvError"
+              required
+            />
+            <p id="cvvError" class="error" hidden></p>
+          </div>
         </fieldset>
+        <p id="orderError" class="error" role="alert" hidden></p>
         <fieldset class="actions">
           <button class="primary" type="submit">Place Order</button>
-          <button type="reset">Back to Cart</button>
+          <a class="button" href="/cart.html">Back to Cart</a>
         </fieldset>
       </form>
     </main>

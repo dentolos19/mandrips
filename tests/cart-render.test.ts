@@ -5,25 +5,29 @@ const scenario = process.argv[2];
 
 if (scenario === "clear-before-load" || scenario === "unavailable-only") {
   class TestElement {
-    children: TestElement[] = [];
-    listeners = new Map<string, () => void>();
-    textContent = "";
+    children: (TestElement | string)[] = [];
+    dataset: Record<string, string> = {};
     disabled = false;
-    private markup = "";
+    href = "";
+    private text = "";
 
-    set innerHTML(value: string) {
-      this.markup = value;
+    get textContent(): string {
+      return this.text + this.children.map((child) => (typeof child === "string" ? child : child.textContent)).join("");
+    }
+    set textContent(value: string) {
+      this.text = value;
       this.children = [];
     }
-    get innerHTML() {
-      return this.markup;
+    addEventListener() {}
+    append(...children: (TestElement | string)[]) {
+      this.children.push(...children);
     }
-    addEventListener(name: string, listener: () => void) {
-      this.listeners.set(name, listener);
+    removeAttribute() {}
+    replaceChildren(...children: (TestElement | string)[]) {
+      this.text = "";
+      this.children = children;
     }
-    appendChild(child: TestElement) {
-      this.children.push(child);
-    }
+    setAttribute() {}
   }
 
   const elements = new Map(
@@ -34,9 +38,8 @@ if (scenario === "clear-before-load" || scenario === "unavailable-only") {
   );
   const itemList = elements.get(".items");
   const checkout = elements.get("#checkoutButton");
-  const clear = elements.get("#clearButton");
   const total = elements.get("#total");
-  assert(itemList && checkout && clear && total);
+  assert(itemList && checkout && total);
   let finishRender = () => {};
   const rendered = new Promise<void>((resolve) => {
     finishRender = resolve;
@@ -65,7 +68,8 @@ if (scenario === "clear-before-load" || scenario === "unavailable-only") {
       removeItem: (key: string) => storage.delete(key),
     },
   });
-  Object.defineProperty(globalThis, "confirm", { value: () => true });
+  Object.defineProperty(globalThis, "HTMLElement", { value: TestElement });
+  Object.defineProperty(globalThis, "window", { value: { addEventListener: () => {} } });
   let resolveCatalog: (response: Response) => void = () => {
     throw new Error("Catalog request did not start.");
   };
@@ -75,7 +79,7 @@ if (scenario === "clear-before-load" || scenario === "unavailable-only") {
   Object.defineProperty(globalThis, "fetch", { value: () => pendingCatalog });
 
   await import("#/code/pages/cart");
-  if (scenario === "clear-before-load") clear.listeners.get("click")?.();
+  if (scenario === "clear-before-load") storage.delete("cart");
   resolveCatalog(
     Response.json([
       {
@@ -98,11 +102,9 @@ if (scenario === "clear-before-load" || scenario === "unavailable-only") {
   assert.equal(total.textContent, "$0.00");
   assert.equal(checkout.disabled, true);
   if (scenario === "clear-before-load") {
-    assert.equal(storage.has("cart"), false);
-    assert.match(itemList.innerHTML, /cart is empty/i);
-    assert.equal(itemList.children.length, 0);
+    assert.match(itemList.textContent, /cart is empty/i);
   } else {
-    assert.match(itemList.children[0]?.textContent ?? "", /unavailable/i);
+    assert.match(itemList.textContent, /unavailable/i);
   }
 } else {
   for (const mode of ["clear-before-load", "unavailable-only"]) {

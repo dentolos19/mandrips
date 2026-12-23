@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mandrips</title>
+    <title>Cart | Mandrips</title>
+    <meta name="description" content="Review the items in your Mandrips cart." />
     <link rel="stylesheet" href="/code/common.css" />
     <link rel="stylesheet" href="/code/pages/cart.css" />
     <script type="module" src="/code/main.js"></script>
@@ -14,12 +15,14 @@
       <!-- To be added by JavaScript -->
     </nav>
     <main>
-      <div class="items">
-        <!-- To be added by JavaScript -->
+      <h1 class="visually-hidden">Cart</h1>
+      <div class="items" aria-busy="true">
+        <div class="item skeleton"></div>
+        <div class="item skeleton"></div>
       </div>
       <div class="details">
-        <div class="title">Order Summary</div>
-        <div class="summary">
+        <h2 class="title">Order Summary</h2>
+        <div class="summary" aria-live="polite">
           <div class="category">
             <span class="name">Subtotal</span>
             <span id="subtotal" class="value">
@@ -40,8 +43,8 @@
           </div>
         </div>
         <div class="actions">
-          <button id="checkoutButton" class="primary">Checkout</button>
-          <button id="clearButton">Clear</button>
+          <button id="checkoutButton" class="primary" type="button" disabled>Checkout</button>
+          <button id="clearButton" type="button" disabled>Clear Cart</button>
         </div>
       </div>
     </main>

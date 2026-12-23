@@ -44,7 +44,7 @@ function isProduct(value: unknown): value is Product {
 }
 
 export function getProducts(): Promise<Product[]> {
-  products ??= fetch("/database/products.json")
+  products ??= fetch("/database/products.json", { signal: AbortSignal.timeout(10_000) })
     .then(async (response) => {
       if (!response.ok) throw new Error("Could not load products. Please try again.");
       const data: unknown = await response.json();

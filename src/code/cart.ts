@@ -1,6 +1,13 @@
-import { getProductsColors } from "./database.js";
+import { type ColoredProduct, getProductsColors } from "./database.js";
+import { toCents } from "./utils.js";
+
+export const maximumQuantity = 999;
 
 export type CartItem = { id: number; color: string; size: string; quantity: number };
+
+export function isSameItem(a: CartItem, b: CartItem) {
+  return a.id === b.id && a.color === b.color && a.size === b.size;
+}
 
 function readItem(value: unknown): CartItem | undefined {
   if (
@@ -24,25 +31,33 @@ function readItem(value: unknown): CartItem | undefined {
   const id = Number(value.id);
   const quantity = Number(value.quantity);
   if (!Number.isSafeInteger(id) || id <= 0 || !Number.isSafeInteger(quantity) || quantity <= 0) return;
-  return { id, color: value.color, size: value.size, quantity };
+  return { id, color: value.color, size: value.size, quantity: Math.min(quantity, maximumQuantity) };
 }
 
 export function getCart(): CartItem[] {
   try {
     const data: unknown = JSON.parse(localStorage.getItem("cart") ?? "[]");
-    return Array.isArray(data)
-      ? data.flatMap((value: unknown) => {
-          const item = readItem(value);
-          return item ? [item] : [];
-        })
-      : [];
+    if (!Array.isArray(data)) return [];
+    const cart: CartItem[] = [];
+    for (const value of data as unknown[]) {
+      const item = readItem(value);
+      if (!item) continue;
+      const existing = cart.find((entry) => isSameItem(entry, item));
+      if (existing) existing.quantity = Math.min(existing.quantity + item.quantity, maximumQuantity);
+      else cart.push(item);
+    }
+    return cart;
   } catch {
     return [];
   }
 }
 
 export function setCart(cart: CartItem[]) {
-  localStorage.setItem("cart", JSON.stringify(cart));
+  try {
+    localStorage.setItem("cart", JSON.stringify(cart));
+  } catch {
+    throw new Error("Your browser could not save the cart. Allow site storage and try again.");
+  }
 }
 
 export function clearCart() {
@@ -50,26 +65,32 @@ export function clearCart() {
 }
 
 export function pushCart(item: CartItem) {
-  if (!readItem(item)) throw new Error("Choose a valid product and quantity.");
+  if (!readItem(item)) throw new Error("Enter a quantity of 1 or more.");
   const cart = getCart();
-  const existing = cart.find((entry) => entry.id === item.id && entry.color === item.color && entry.size === item.size);
-  if (existing) {
-    if (!Number.isSafeInteger(existing.quantity + item.quantity)) throw new Error("Quantity is too large.");
-    existing.quantity += item.quantity;
-  } else {
-    cart.push(item);
-  }
+  const existing = cart.find((entry) => isSameItem(entry, item));
+  if ((existing?.quantity ?? 0) + item.quantity > maximumQuantity)
+    throw new Error(`Your cart can hold up to ${maximumQuantity} of each item.`);
+  if (existing) existing.quantity += item.quantity;
+  else cart.push(item);
   setCart(cart);
 }
 
 export function popCart(item: CartItem) {
-  setCart(getCart().filter((entry) => entry.id !== item.id || entry.color !== item.color || entry.size !== item.size));
+  setCart(getCart().filter((entry) => !isSameItem(entry, item)));
+}
+
+/** Prices the available items in whole cents. Prices include the 9% tax, so the subtotal and tax always add up to the total. */
+export function priceCart(cart: CartItem[], products: ColoredProduct[]) {
+  const lines = cart.flatMap((item) => {
+    const product = products.find((product) => product.id === item.id && product.colorName === item.color);
+    return product ? [{ item, product, price: toCents(product.price) * item.quantity }] : [];
+  });
+  const total = lines.reduce((sum, line) => sum + line.price, 0);
+  const subtotal = Math.round(total / 1.09);
+  return { lines, subtotal, tax: total - subtotal, total };
 }
 
 export async function getCartTotal() {
   const products = await getProductsColors();
-  return getCart().reduce((total, item) => {
-    const product = products.find((product) => product.id === item.id && product.colorName === item.color);
-    return total + (product ? product.price * item.quantity : 0);
-  }, 0);
+  return priceCart(getCart(), products).total;
 }

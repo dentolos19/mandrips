@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, expect, test } from "bun:test";
 
-import { clearCart, getCart, getCartTotal, popCart, pushCart, setCart } from "#/code/cart";
+import { clearCart, getCart, getCartTotal, maximumQuantity, popCart, priceCart, pushCart, setCart } from "#/code/cart";
 
 const storage = new Map<string, string>();
 const previousStorage = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
@@ -64,8 +64,51 @@ test("removed products stay removed when another product is updated", () => {
 
 test("totals ignore stale products and invalid colors, rejecting invalid additions", async () => {
   setCart([item, { ...item, id: 99 }, { ...item, color: "Missing" }]);
-  expect(await getCartTotal()).toBeCloseTo(21.8);
+  expect(await getCartTotal()).toBe(2180);
   expect(() => pushCart({ ...item, quantity: 0 })).toThrow();
   setCart([{ ...item, quantity: Number.MAX_SAFE_INTEGER }]);
   expect(() => pushCart(item)).toThrow();
+});
+
+test("duplicate and oversized saved items merge into one valid item", () => {
+  storage.set("cart", JSON.stringify([{ ...item, id: "1" }, item]));
+  expect(getCart()).toEqual([{ ...item, quantity: 4 }]);
+  storage.set("cart", JSON.stringify([{ ...item, quantity: 1e15 }]));
+  expect(getCart()).toEqual([{ ...item, quantity: maximumQuantity }]);
+});
+
+test("saved carts that are not lists read as empty", () => {
+  for (const value of ["null", "{}", "1", '"cart"', "[[]]", '[{"id":{}}]']) {
+    storage.set("cart", value);
+    expect(getCart()).toEqual([]);
+  }
+});
+
+test("a cart the browser refuses to save fails with a readable message", () => {
+  const { setItem } = localStorage;
+  localStorage.setItem = () => {
+    throw new DOMException("The quota has been exceeded.", "QuotaExceededError");
+  };
+  expect(() => pushCart(item)).toThrow("Your browser could not save the cart.");
+  localStorage.setItem = setItem;
+});
+
+test("lines, subtotal, and tax add up to the total in whole cents", () => {
+  const product = {
+    id: 1,
+    type: "shirt",
+    name: "Shirt",
+    description: "Demo",
+    colorName: "Blue",
+    colorUrl: "/blue.png",
+  };
+  for (const price of [4.9, 9.9, 14.9, 19.9, 29.9, 0.07, 1.1])
+    for (let quantity = 1; quantity <= maximumQuantity; quantity++) {
+      const { lines, subtotal, tax, total } = priceCart([{ ...item, quantity }], [{ ...product, price }]);
+      expect(total).toBe(Number(price.toFixed(2).replace(".", "")) * quantity);
+      expect(lines[0]?.price).toBe(total);
+      expect(Number.isInteger(subtotal)).toBe(true);
+      expect(subtotal + tax).toBe(total);
+      expect(Math.abs(subtotal * 0.09 - tax)).toBeLessThanOrEqual(0.55);
+    }
 });

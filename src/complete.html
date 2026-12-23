@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mandrips</title>
+    <title>Order Complete | Mandrips</title>
+    <meta name="description" content="The receipt for your demonstration order." />
     <link rel="stylesheet" href="/code/common.css" />
     <link rel="stylesheet" href="/code/pages/complete.css" />
     <script type="module" src="/code/main.js"></script>
@@ -14,57 +15,39 @@
       <!-- To be added by JavaScript -->
     </nav>
     <main>
-      <div class="message">
-        <div class="title">
-          <span>Thank you, </span>
-          <span id="name">
-            <!-- To be added by JavaScript -->
-          </span>
-          <span>!</span>
-        </div>
-        <div>Your order has been placed successfully!</div>
-        <div class="summary">
+      <div class="message" hidden>
+        <h1 class="title">Thank you, <span id="name"></span>!</h1>
+        <p>Your order has been placed successfully!</p>
+        <dl class="summary">
           <div class="detail">
-            <div class="label">Customer Email</div>
-            <div id="customerEmail">
-              <!-- To be added by JavaScript -->
-            </div>
+            <dt>Customer Email</dt>
+            <dd id="customerEmail"></dd>
           </div>
           <div class="detail">
-            <div class="label">Customer City</div>
-            <div id="customerCity">
-              <!-- To be added by JavaScript -->
-            </div>
+            <dt>Customer City</dt>
+            <dd id="customerCity"></dd>
           </div>
           <div class="detail">
-            <div class="label">Order Date</div>
-            <div id="orderDate">
-              <!-- To be added by JavaScript -->
-            </div>
+            <dt>Order Date</dt>
+            <dd id="orderDate"></dd>
           </div>
           <div class="detail">
-            <div class="label">Order Number</div>
-            <div id="orderNumber">
-              <!-- To be added by JavaScript -->
-            </div>
+            <dt>Order Number</dt>
+            <dd id="orderNumber"></dd>
           </div>
           <div class="detail">
-            <div class="label">Payment Type</div>
-            <div id="paymentType">
-              <!-- To be added by JavaScript -->
-            </div>
+            <dt>Payment Type</dt>
+            <dd id="paymentType"></dd>
           </div>
           <div class="detail">
-            <div class="label">Payment Total</div>
-            <div id="paymentTotal">
-              <!-- To be added by JavaScript -->
-            </div>
+            <dt>Payment Total</dt>
+            <dd id="paymentTotal"></dd>
           </div>
-        </div>
+        </dl>
         <div class="actions">
-          <button id="continueButton" class="primary">Continue shopping</button>
-          <button id="receiptButton">Print receipt</button>
-          <button id="backButton">Go home</button>
+          <a class="button primary" href="/products.html">Continue Shopping</a>
+          <button id="receiptButton" type="button">Print Receipt</button>
+          <a class="button" href="/">Go Home</a>
         </div>
       </div>
     </main>

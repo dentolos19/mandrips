@@ -1,43 +1,38 @@
+import { buildLink, buildMessage } from "../components/message.js";
 import { element } from "../utils.js";
 
-const searchParams = new URLSearchParams(location.search || sessionStorage.getItem("receipt") || "");
-const firstName = searchParams.get("firstName") ?? "Unknown";
-const lastName = searchParams.get("lastName") ?? "Person";
-const email = searchParams.get("email") ?? "Unknown";
-const city = searchParams.get("city") ?? "Unknown";
-const orderNumber = searchParams.get("orderNumber") ?? "Unknown";
-const orderDate = searchParams.get("orderDate") ?? "Unknown";
-const paymentType = searchParams.get("paymentType") ?? "Unknown";
-const paymentTotal = searchParams.get("paymentTotal") ?? "Unknown";
+// Receipts live in session storage. Links from before that carried the receipt in the query, and still open.
+function readReceipt() {
+  const query = new URLSearchParams(location.search);
+  if (query.has("orderNumber")) return query;
+  try {
+    const receipt = new URLSearchParams(sessionStorage.getItem("receipt") ?? "");
+    return receipt.has("orderNumber") ? receipt : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
-const e_name = element("#name");
-const e_continueButton = element("#continueButton");
-const e_receiptButton = element("#receiptButton");
-const e_backButton = element("#backButton");
+const receipt = readReceipt();
 
-const e_email = element("#customerEmail");
-const e_city = element("#customerCity");
-const e_orderDate = element("#orderDate");
-const e_orderNumber = element("#orderNumber");
-const e_paymentType = element("#paymentType");
-const e_paymentTotal = element("#paymentTotal");
-
-e_name.textContent = `${firstName} ${lastName}`;
-e_email.textContent = email;
-e_city.textContent = city;
-e_orderDate.textContent = orderDate;
-e_orderNumber.textContent = orderNumber;
-e_paymentType.textContent = paymentType;
-e_paymentTotal.textContent = paymentTotal;
-
-e_continueButton.addEventListener("click", () => {
-  location.href = "/products.html";
-});
-
-e_receiptButton.addEventListener("click", () => {
-  print();
-});
-
-e_backButton.addEventListener("click", () => {
-  location.href = "/";
-});
+if (receipt) {
+  const read = (key: string) => receipt.get(key) || "Unknown";
+  element("#name").textContent = [receipt.get("firstName"), receipt.get("lastName")].filter(Boolean).join(" ");
+  element("#customerEmail").textContent = read("email");
+  element("#customerCity").textContent = read("city");
+  element("#orderDate").textContent = read("orderDate");
+  element("#orderNumber").textContent = read("orderNumber");
+  element("#paymentType").textContent = read("paymentType");
+  element("#paymentTotal").textContent = read("paymentTotal");
+  element("#receiptButton").addEventListener("click", () => print());
+  element(".message").hidden = false;
+} else {
+  element("main").replaceChildren(
+    buildMessage({
+      title: "No Order Found",
+      text: "Your receipt shows here after you place an order.",
+      actions: [buildLink("Shop Products", "/products.html")],
+      heading: "h1",
+    }),
+  );
+}
