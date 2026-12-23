@@ -13,15 +13,16 @@ export function saveReceipt(receipt: URLSearchParams) {
  */
 export function readReceipt() {
   const query = new URLSearchParams(location.search);
+  const hasOrderNumber = (params: URLSearchParams) => Boolean(params.get("orderNumber")?.trim());
   try {
-    if (query.has("orderNumber")) {
+    if (hasOrderNumber(query)) {
       saveReceipt(query);
       history.replaceState(null, "", location.pathname);
       return query;
     }
     const receipt = new URLSearchParams(sessionStorage.getItem("receipt") ?? "");
-    return receipt.has("orderNumber") ? receipt : undefined;
+    return hasOrderNumber(receipt) ? receipt : undefined;
   } catch {
-    return query.has("orderNumber") ? query : undefined;
+    return hasOrderNumber(query) ? query : undefined;
   }
 }

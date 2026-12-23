@@ -5,8 +5,11 @@ import { element } from "../utils.js";
 const receipt = readReceipt();
 
 if (receipt) {
-  const read = (key: string) => receipt.get(key) || "Unknown";
-  const name = [receipt.get("firstName"), receipt.get("lastName")].filter(Boolean).join(" ");
+  const read = (key: string) => receipt.get(key)?.trim() || "Unknown";
+  const name = [receipt.get("firstName"), receipt.get("lastName")]
+    .map((part) => part?.trim())
+    .filter(Boolean)
+    .join(" ");
   element("#thanks").textContent = name ? `Thank you, ${name}!` : "Thank you!";
   element("#customerEmail").textContent = read("email");
   element("#customerCity").textContent = read("city");

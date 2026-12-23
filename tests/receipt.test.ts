@@ -50,3 +50,11 @@ test("an old receipt link opens once, then leaves no personal details in the add
   expect(address).toBe("/complete");
   expect(readReceipt()?.get("orderNumber")).toBe("42");
 });
+
+test("blank order numbers do not count as a receipt", () => {
+  address = "/complete?orderNumber=%20%20";
+  expect(readReceipt()).toBeUndefined();
+  expect(address).toBe("/complete?orderNumber=%20%20");
+  saveReceipt(new URLSearchParams({ orderNumber: "   " }));
+  expect(readReceipt()).toBeUndefined();
+});

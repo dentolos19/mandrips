@@ -102,7 +102,8 @@ async function loadProduct() {
   for (const [index, { colorName, colorUrl }] of variants.entries()) {
     const preview = create("img", { src: colorUrl, alt: `${product.name} in ${colorName}` });
     // Scroll only the photos, so choosing a color never moves the page.
-    const showPreview = () => e_previews.scrollTo({ left: index * e_previews.clientWidth });
+    const showPreview = (instant = false) =>
+      e_previews.scrollTo({ left: index * e_previews.clientWidth, behavior: instant ? "instant" : "auto" });
     e_previews.append(preview);
     e_colors.append(
       buildOption(
@@ -115,7 +116,7 @@ async function loadProduct() {
         create("span", {}, colorName),
       ),
     );
-    if (colorName === selectedColor) selectedPreview = showPreview;
+    if (colorName === selectedColor) selectedPreview = () => showPreview(true);
   }
 
   selectedPreview();
@@ -130,6 +131,7 @@ async function loadProduct() {
     );
 
   e_submit.disabled = false;
+  e_submit.dataset.productId = String(product.id);
   await loadMore(product.id);
 }
 
@@ -149,7 +151,7 @@ function handleAdd(event: SubmitEvent) {
   e_quantity.removeAttribute("aria-invalid");
   try {
     pushCart({
-      id: Number(id),
+      id: Number(e_submit.dataset.productId ?? id),
       color: String(data.get("color") ?? ""),
       size: String(data.get("size") ?? ""),
       quantity,

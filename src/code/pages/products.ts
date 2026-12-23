@@ -98,6 +98,11 @@ e_filters.addEventListener("submit", (event) => {
   handleToggle();
   e_toggleButton.focus();
 });
+e_filters.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || e_filters.classList.contains("hidden")) return;
+  handleToggle();
+  e_toggleButton.focus();
+});
 e_resetButton.addEventListener("click", resetFilters);
 e_toggleButton.addEventListener("click", handleToggle);
 

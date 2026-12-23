@@ -123,13 +123,19 @@ async function loadCart() {
     return;
   }
 
-  // Rendering replaces the buttons, so give the focus back to the one in use.
+  // Rendering replaces the buttons, so give the focus back to the one in use, or to a nearby enabled button if it hit the limit.
   const focused = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.action : undefined;
   const items = lines.map(buildItem);
   if (lines.length !== cart.length)
     items.unshift(buildUnavailable(cart.filter((item) => !lines.some((line) => isSameItem(line.item, item)))));
   e_items.replaceChildren(...items);
-  if (focused) [...e_items.querySelectorAll("button")].find((button) => button.dataset.action === focused)?.focus();
+  if (focused) {
+    const buttons = [...e_items.querySelectorAll("button")];
+    const target = buttons.find((button) => button.dataset.action === focused && !button.disabled);
+    const fallbackKey = focused.replace(/^plus\|/, "minus|");
+    const fallback = buttons.find((button) => button.dataset.action === fallbackKey && !button.disabled);
+    (target ?? fallback ?? e_heading).focus();
+  }
 }
 
 function refreshCart() {
