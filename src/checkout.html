@@ -15,11 +15,30 @@
       <!-- To be added by JavaScript -->
     </nav>
     <main>
-      <h1 class="visually-hidden">Checkout</h1>
+      <h1 class="heading">Checkout</h1>
+      <aside class="summary" aria-labelledby="summaryTitle">
+        <h2 id="summaryTitle" class="title">Your Order</h2>
+        <ul class="lines" aria-busy="true">
+          <li class="line skeleton"></li>
+          <li class="line skeleton"></li>
+        </ul>
+        <div class="category">
+          <span>Subtotal</span>
+          <span id="subtotal"></span>
+        </div>
+        <div class="category">
+          <span>Tax (9%)</span>
+          <span id="tax"></span>
+        </div>
+        <div class="category total">
+          <span>Total</span>
+          <span id="total"></span>
+        </div>
+      </aside>
       <form>
-        <fieldset class="personal-info">
-          <legend class="visually-hidden">Personal Information</legend>
-          <div class="field first-name">
+        <fieldset>
+          <legend>Personal Information</legend>
+          <div class="field half">
             <label for="firstName">First Name</label>
             <input
               id="firstName"
@@ -29,11 +48,12 @@
               autocomplete="given-name"
               data-error="Enter your first name."
               aria-describedby="firstNameError"
+              pattern=".*\S.*"
               required
             />
             <p id="firstNameError" class="error" hidden></p>
           </div>
-          <div class="field last-name">
+          <div class="field half">
             <label for="lastName">Last Name</label>
             <input
               id="lastName"
@@ -43,11 +63,12 @@
               autocomplete="family-name"
               data-error="Enter your last name."
               aria-describedby="lastNameError"
+              pattern=".*\S.*"
               required
             />
             <p id="lastNameError" class="error" hidden></p>
           </div>
-          <div class="field email">
+          <div class="field">
             <label for="email">Email Address</label>
             <input
               id="email"
@@ -62,9 +83,9 @@
             <p id="emailError" class="error" hidden></p>
           </div>
         </fieldset>
-        <fieldset class="shipping-info">
-          <legend class="visually-hidden">Shipping Address</legend>
-          <div class="field address1">
+        <fieldset>
+          <legend>Shipping Address</legend>
+          <div class="field">
             <label for="addressLine1">Address Line 1</label>
             <input
               id="addressLine1"
@@ -74,11 +95,12 @@
               autocomplete="address-line1"
               data-error="Enter your address."
               aria-describedby="addressLine1Error"
+              pattern=".*\S.*"
               required
             />
             <p id="addressLine1Error" class="error" hidden></p>
           </div>
-          <div class="field address2">
+          <div class="field">
             <label for="addressLine2">Address Line 2 (Optional)</label>
             <input
               id="addressLine2"
@@ -90,7 +112,7 @@
             />
             <p id="addressLine2Error" class="error" hidden></p>
           </div>
-          <div class="field city">
+          <div class="field half">
             <label for="cityName">City</label>
             <input
               id="cityName"
@@ -100,11 +122,12 @@
               autocomplete="address-level2"
               data-error="Enter your city."
               aria-describedby="cityNameError"
+              pattern=".*\S.*"
               required
             />
             <p id="cityNameError" class="error" hidden></p>
           </div>
-          <div class="field postal">
+          <div class="field half">
             <label for="postalCode">Postal Code</label>
             <input
               id="postalCode"
@@ -121,13 +144,13 @@
             <p id="postalCodeError" class="error" hidden></p>
           </div>
         </fieldset>
-        <fieldset class="payment-info">
-          <legend class="visually-hidden">Payment Details</legend>
+        <fieldset>
+          <legend>Payment Details</legend>
           <!-- These inputs have no `name`, so no form submission can ever include them. -->
           <p class="notice">
             This is a demonstration, so use made-up card details. They stay on this page and are never sent or saved.
           </p>
-          <div class="field card-number">
+          <div class="field">
             <label for="cardNumber">Card Number</label>
             <input
               id="cardNumber"
@@ -135,14 +158,15 @@
               placeholder="1234567890123456"
               autocomplete="off"
               inputmode="numeric"
-              pattern="[0-9 ]{13,23}"
+              maxlength="23"
+              pattern="[0-9](?: ?[0-9]){12,18}"
               data-error="Enter a made-up card number of 13 to 19 digits."
               aria-describedby="cardNumberError"
               required
             />
             <p id="cardNumberError" class="error" hidden></p>
           </div>
-          <div class="field expiry">
+          <div class="field half">
             <label for="expiryDate">Expiry</label>
             <input
               id="expiryDate"
@@ -150,6 +174,7 @@
               placeholder="MM/YY"
               autocomplete="off"
               inputmode="numeric"
+              maxlength="5"
               pattern="(0[1-9]|1[0-2])/?[0-9]{2}"
               data-error="Enter a month and year, such as 08/30."
               aria-describedby="expiryDateError"
@@ -157,7 +182,7 @@
             />
             <p id="expiryDateError" class="error" hidden></p>
           </div>
-          <div class="field cvv">
+          <div class="field half">
             <label for="cvv">CVV</label>
             <input
               id="cvv"
@@ -165,6 +190,7 @@
               placeholder="123"
               autocomplete="off"
               inputmode="numeric"
+              maxlength="4"
               pattern="[0-9]{3,4}"
               data-error="Enter 3 or 4 digits."
               aria-describedby="cvvError"
@@ -175,7 +201,8 @@
         </fieldset>
         <p id="orderError" class="error" role="alert" hidden></p>
         <fieldset class="actions">
-          <button class="primary" type="submit">Place Order</button>
+          <legend class="visually-hidden">Actions</legend>
+          <button class="primary" type="submit" disabled>Place Order</button>
           <a class="button" href="/cart.html">Back to Cart</a>
         </fieldset>
       </form>

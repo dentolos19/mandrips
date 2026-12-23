@@ -1,23 +1,13 @@
 import { buildLink, buildMessage } from "../components/message.js";
+import { readReceipt } from "../receipt.js";
 import { element } from "../utils.js";
-
-// Receipts live in session storage. Links from before that carried the receipt in the query, and still open.
-function readReceipt() {
-  const query = new URLSearchParams(location.search);
-  if (query.has("orderNumber")) return query;
-  try {
-    const receipt = new URLSearchParams(sessionStorage.getItem("receipt") ?? "");
-    return receipt.has("orderNumber") ? receipt : undefined;
-  } catch {
-    return undefined;
-  }
-}
 
 const receipt = readReceipt();
 
 if (receipt) {
   const read = (key: string) => receipt.get(key) || "Unknown";
-  element("#name").textContent = [receipt.get("firstName"), receipt.get("lastName")].filter(Boolean).join(" ");
+  const name = [receipt.get("firstName"), receipt.get("lastName")].filter(Boolean).join(" ");
+  element("#thanks").textContent = name ? `Thank you, ${name}!` : "Thank you!";
   element("#customerEmail").textContent = read("email");
   element("#customerCity").textContent = read("city");
   element("#orderDate").textContent = read("orderDate");

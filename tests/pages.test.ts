@@ -12,6 +12,23 @@ test("card inputs have no name, so a form submission cannot carry them", async (
   }
 });
 
+test("checkout rejects blank text and malformed card details", async () => {
+  const inputs = (await Bun.file("src/checkout.html").text()).match(/<input[^>]*>/g) ?? [];
+  const matches = (id: string, value: string) => {
+    const pattern = inputs.find((input) => input.includes(`id="${id}"`))?.match(/pattern="([^"]*)"/)?.[1];
+    if (!pattern) throw new Error(`Missing pattern: ${id}`);
+    return new RegExp(`^(?:${pattern})$`, "v").test(value);
+  };
+  for (const id of ["firstName", "lastName", "addressLine1", "cityName"]) {
+    expect(matches(id, "Alex")).toBe(true);
+    expect(matches(id, "   ")).toBe(false);
+  }
+  for (const number of ["4242424242424", "4242 4242 4242 4242", "4242424242424242424"])
+    expect(matches("cardNumber", number)).toBe(true);
+  for (const number of ["             ", "4242 4242", "42424242424242424242", "4242  4242424242424"])
+    expect(matches("cardNumber", number)).toBe(false);
+});
+
 test("navigation marks the current page with and without the HTML extension", () => {
   expect(isCurrentPage("/", "/")).toBe(true);
   expect(isCurrentPage("/", "/index.html")).toBe(true);

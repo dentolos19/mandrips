@@ -2,23 +2,62 @@ main {
   display: grid;
 }
 
+main > .message {
+  width: min(32rem, 100%);
+}
+
 .message .summary {
-  margin: 1rem auto;
-  padding: 1rem;
+  margin: 1.5rem 0;
+  padding: 0.5rem 1.25rem;
+  text-align: left;
   border: var(--border);
   border-radius: var(--container-radius);
 }
 
 .summary .detail {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 0.625rem 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.summary .detail + .detail {
+  border-top: 1px solid var(--neutral-300);
 }
 
 .summary dt {
-  font-weight: bold;
+  flex: none;
+  color: var(--neutral-500);
 }
 
 .summary dd {
   margin: 0;
+  text-align: right;
   overflow-wrap: anywhere;
+}
+
+.summary .detail:last-child {
+  color: var(--primary-300);
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+
+.summary .detail:last-child dt {
+  color: inherit;
+}
+
+@media print {
+  html {
+    overflow: visible;
+  }
+
+  body {
+    height: auto;
+    display: block;
+  }
+
+  nav,
+  .actions {
+    display: none !important;
+  }
 }
