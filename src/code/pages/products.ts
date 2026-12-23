@@ -1,100 +1,69 @@
+import { buildError, buildMessage } from "../components/message.js";
 import { type ColoredProduct, getProductsColors } from "../database.js";
-import { element } from "../utils.js";
+import { create, element, formatCents, toCents } from "../utils.js";
 
-const e_products = element(".products");
-const e_filters = element(".filters");
-const e_toggleButton = element("#toggleButton");
-const e_filterButton = element("#filterButton");
-const e_closeButton = element("#closeButton");
-
-const getFilterElement = (name: string, value: string) => {
-  return element<HTMLInputElement>(`input[name='${name}'][value='${value}']`);
+const prices: Record<string, (price: number) => boolean> = {
+  all: () => true,
+  low: (price) => price < 10,
+  mid: (price) => price >= 10 && price < 30,
+  high: (price) => price >= 30,
 };
 
-// Get filter elements
-const e_typeShirt = getFilterElement("type", "shirt");
-const e_typePolo = getFilterElement("type", "polo");
-const e_typeHoodie = getFilterElement("type", "hoodie");
-const e_typeSweater = getFilterElement("type", "sweater");
-const e_typeHat = getFilterElement("type", "hat");
-const e_typePants = getFilterElement("type", "pants");
+const e_products = element(".products");
+const e_filters = element<HTMLFormElement>(".filters");
+const e_toggleButton = element("#toggleButton");
+const e_closeButton = element("#closeButton");
 
-const e_priceAll = getFilterElement("price", "all");
-const e_priceLow = getFilterElement("price", "low");
-const e_priceMid = getFilterElement("price", "mid");
-const e_priceHigh = getFilterElement("price", "high");
-
-function filterProduct(product: ColoredProduct) {
-  // Get filter element states for types
-  const f_typeShirt = e_typeShirt.checked;
-  const f_typePolo = e_typePolo.checked;
-  const f_typeHoodie = e_typeHoodie.checked;
-  const f_typeSweater = e_typeSweater.checked;
-  const f_typeHat = e_typeHat.checked;
-  const f_typePants = e_typePants.checked;
-
-  // Get filter element states for prices
-  const f_priceAll = e_priceAll.checked;
-  const f_priceLow = e_priceLow.checked;
-  const f_priceMid = e_priceMid.checked;
-  const f_priceHigh = e_priceHigh.checked;
-
-  return !(
-    ((f_typeShirt && product.type === e_typeShirt.value) ||
-      (f_typePolo && product.type === e_typePolo.value) ||
-      (f_typeHoodie && product.type === e_typeHoodie.value) ||
-      (f_typeSweater && product.type === e_typeSweater.value) ||
-      (f_typeHat && product.type === e_typeHat.value) ||
-      (f_typePants && product.type === e_typePants.value)) &&
-    (f_priceAll ||
-      (f_priceLow && product.price < 10) ||
-      (f_priceMid && product.price >= 10 && product.price < 30) ||
-      (f_priceHigh && product.price >= 30))
+function buildProduct(product: ColoredProduct) {
+  return create(
+    "a",
+    {
+      className: "product",
+      href: `/product.html?${new URLSearchParams({ id: String(product.id), color: product.colorName })}`,
+    },
+    create("img", { src: product.colorUrl, alt: `${product.name} — ${product.colorName}` }),
+    create("div", { className: "price" }, formatCents(toCents(product.price))),
   );
+}
+
+function buildEmpty() {
+  const button = create("button", { className: "primary", type: "button" }, "Reset Filters");
+  button.addEventListener("click", () => {
+    e_filters.reset();
+    refreshProducts();
+  });
+  return buildMessage({ title: "No Products Found", text: "No products match these filters.", actions: [button] });
 }
 
 async function loadProducts() {
   const products = await getProductsColors();
-  e_products.innerHTML = "";
+  const filters = new FormData(e_filters);
+  const types = filters.getAll("type");
+  const isPriceIncluded = prices[String(filters.get("price"))] ?? (() => true);
+  const matches = products.filter((product) => types.includes(product.type) && isPriceIncluded(product.price));
+  e_products.replaceChildren(...(matches.length > 0 ? matches.map(buildProduct) : [buildEmpty()]));
+}
 
-  for (const product of products) {
-    if (filterProduct(product)) {
-      continue;
-    }
-
-    const e_image = document.createElement("img");
-    e_image.src = product.colorUrl;
-    e_image.alt = `${product.name} — ${product.colorName}`;
-
-    const e_price = document.createElement("div");
-    e_price.className = "price";
-    e_price.textContent = `$${product.price.toFixed(2)}`;
-
-    const e_container = document.createElement("a");
-    e_container.className = "product";
-    e_container.href = `/product.html?${new URLSearchParams({ id: String(product.id), color: product.colorName })}`;
-    e_container.appendChild(e_image);
-    e_container.appendChild(e_price);
-
-    e_products.appendChild(e_container);
-  }
+function refreshProducts() {
+  loadProducts()
+    .catch(() => {
+      e_products.replaceChildren(buildError("The products could not load.", refreshProducts));
+    })
+    .finally(() => e_products.removeAttribute("aria-busy"));
 }
 
 function handleToggle() {
-  e_filters.classList.toggle("hidden");
+  e_toggleButton.setAttribute("aria-expanded", String(!e_filters.classList.toggle("hidden")));
 }
 
-function handleFilter(event: Event) {
+e_filters.addEventListener("submit", (event) => {
   event.preventDefault();
-  loadProducts().catch(() => {
-    e_products.textContent = "Could not load products. Please try again.";
-  });
-}
-
-e_toggleButton.addEventListener("click", handleToggle);
-e_filterButton.addEventListener("click", handleFilter);
-e_closeButton.addEventListener("click", handleToggle);
-
-loadProducts().catch(() => {
-  e_products.textContent = "Could not load products. Please try again.";
+  refreshProducts();
 });
+e_toggleButton.addEventListener("click", handleToggle);
+e_closeButton.addEventListener("click", () => {
+  handleToggle();
+  e_toggleButton.focus();
+});
+
+refreshProducts();

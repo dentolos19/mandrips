@@ -21,9 +21,14 @@ main:has(.filters.hidden) {
   display: block;
 }
 
+.filters fieldset {
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+
 .filters button {
   width: 100%;
-  display: block;
 }
 
 .filters button + button {
@@ -31,7 +36,7 @@ main:has(.filters.hidden) {
 }
 
 .filters .category {
-  margin-bottom: 1rem;
+  margin: 0 0 1rem;
 }
 
 .filters .category .title {
@@ -47,10 +52,14 @@ main:has(.filters.hidden) {
 }
 
 .products {
-  padding: 1rem;
+  padding: 1rem 1rem 6rem;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.5rem;
+}
+
+.products:has(.skeleton) {
+  align-content: start;
 }
 
 .product {
@@ -81,7 +90,7 @@ main:has(.filters.hidden) {
   bottom: 0;
   right: 0;
   color: white;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: rgba(0, 0, 0, 0.7);
   text-align: center;
   border-top-left-radius: var(--component-radius);
 }
@@ -104,6 +113,12 @@ main:has(.filters.hidden) {
 
   main:has(.filters.hidden) {
     grid-template-rows: 1fr;
+  }
+
+  .filters label {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
   }
 
   .filter-button {

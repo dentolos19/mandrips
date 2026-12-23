@@ -1,6 +1,7 @@
 import { pushCart } from "../cart.js";
+import { buildError, buildLink, buildMessage } from "../components/message.js";
 import { getProductColors } from "../database.js";
-import { element, setSearchParams } from "../utils.js";
+import { create, element, formatCents, setSearchParams, toCents } from "../utils.js";
 
 const sizes = [
   {
@@ -34,6 +35,7 @@ const id = searchParams.get("id");
 const color = searchParams.get("color");
 const size = searchParams.get("size");
 
+const e_main = element("main");
 const e_previews = element(".preview");
 const e_form = element<HTMLFormElement>("form");
 const e_name = element(".name");
@@ -41,106 +43,93 @@ const e_price = element(".price");
 const e_description = element(".description");
 const e_colors = element(".colors");
 const e_sizes = element(".sizes");
+const e_quantity = element<HTMLInputElement>("#quantity");
+const e_quantityError = element("#quantityError");
+const e_status = element("#cartStatus");
+const e_submit = element<HTMLButtonElement>("button[type=submit]");
 
-async function loadProducts() {
-  const shirtColors = await getProductColors(id);
+function buildOption(input: Partial<HTMLInputElement>, label: Partial<HTMLSpanElement>, handleChange: () => void) {
+  const selector = create("input", { ...input, type: "radio" });
+  selector.addEventListener("change", handleChange);
+  return create("label", { className: "option" }, selector, create("span", label));
+}
 
-  const shirtColor = shirtColors[0];
-  if (!shirtColor) throw new Error("Product not found.");
-  const selectedColor = shirtColors.some((entry) => entry.colorName === color) ? color : shirtColor.colorName;
+async function loadProduct() {
+  const variants = await getProductColors(id);
+  const [product] = variants;
+  if (!product) {
+    e_main.replaceChildren(
+      buildMessage({
+        title: "Product Not Found",
+        text: "This product does not exist, or it is no longer sold.",
+        actions: [buildLink("Shop Products", "/products.html")],
+        heading: "h1",
+      }),
+    );
+    return;
+  }
+
+  const selectedColor = variants.some((variant) => variant.colorName === color) ? color : product.colorName;
   const selectedSize = sizes.find((entry) => entry.id === size || entry.name === size)?.id ?? "M";
-  e_name.textContent = shirtColor.name;
-  e_price.textContent = `$${shirtColor.price.toFixed(2)}`;
-  e_description.textContent = shirtColor.description;
+  document.title = `${product.name} | Mandrips`;
+  e_name.textContent = product.name;
+  e_price.textContent = formatCents(toCents(product.price));
+  e_description.textContent = product.description;
 
-  for (const shirtColor of shirtColors) {
-    // Add shirt previews
-    const e_preview = document.createElement("img");
-    e_preview.src = shirtColor.colorUrl;
-    e_preview.alt = shirtColor.colorName;
-    e_previews.appendChild(e_preview);
-
-    // Add color options
-    const e_color = document.createElement("label");
-    e_color.className = "option";
-
-    const e_colorSelector = document.createElement("input");
-    e_colorSelector.type = "radio";
-    e_colorSelector.name = "color";
-    e_colorSelector.value = shirtColor.colorName;
-    e_colorSelector.addEventListener("change", () => {
-      e_preview.scrollIntoView({ block: "nearest", inline: "nearest" });
-      setSearchParams({
-        color: shirtColor.colorName,
-      });
-    });
-
-    const e_colorName = document.createElement("span");
-    e_colorName.textContent = shirtColor.colorName;
-
-    e_colorSelector.checked = shirtColor.colorName === selectedColor;
-    if (e_colorSelector.checked && color) e_preview.scrollIntoView({ block: "nearest", inline: "nearest" });
-
-    e_color.appendChild(e_colorSelector);
-    e_color.appendChild(e_colorName);
-    e_colors.appendChild(e_color);
+  for (const { colorName, colorUrl } of variants) {
+    const preview = create("img", { src: colorUrl, alt: `${product.name} — ${colorName}` });
+    const showPreview = () => preview.scrollIntoView({ block: "nearest", inline: "nearest" });
+    e_previews.append(preview);
+    e_colors.append(
+      buildOption(
+        { checked: colorName === selectedColor, name: "color", value: colorName },
+        { textContent: colorName },
+        () => {
+          showPreview();
+          setSearchParams({ color: colorName });
+        },
+      ),
+    );
+    if (color && colorName === selectedColor) showPreview();
   }
 
-  // Add size options
-  for (const shirtSize of sizes) {
-    const sizeElement = document.createElement("label");
-    sizeElement.className = "option";
+  for (const entry of sizes)
+    e_sizes.append(
+      buildOption(
+        { checked: entry.id === selectedSize, name: "size", value: entry.name },
+        { textContent: entry.id, title: entry.name },
+        () => setSearchParams({ size: entry.id }),
+      ),
+    );
 
-    const sizeSelectorElement = document.createElement("input");
-    sizeSelectorElement.type = "radio";
-    sizeSelectorElement.name = "size";
-    sizeSelectorElement.value = shirtSize.name;
-    sizeSelectorElement.addEventListener("change", () => {
-      setSearchParams({
-        size: shirtSize.id,
-      });
-    });
-
-    const sizeNameElement = document.createElement("span");
-    sizeNameElement.textContent = shirtSize.id;
-    sizeNameElement.title = shirtSize.name;
-
-    sizeSelectorElement.checked = shirtSize.id === selectedSize;
-
-    sizeElement.appendChild(sizeSelectorElement);
-    sizeElement.appendChild(sizeNameElement);
-    e_sizes.appendChild(sizeElement);
-  }
+  e_submit.disabled = false;
 }
 
 function handleAdd(event: SubmitEvent) {
   event.preventDefault();
-
   const data = new FormData(e_form);
-  const entries = Object.fromEntries(data.entries());
-
+  e_quantityError.hidden = true;
+  e_quantity.removeAttribute("aria-invalid");
+  e_status.replaceChildren();
   try {
     pushCart({
       id: Number(id),
-      color: String(entries.color ?? ""),
-      size: String(entries.size ?? ""),
-      quantity: Number(entries.quantity),
+      color: String(data.get("color") ?? ""),
+      size: String(data.get("size") ?? ""),
+      quantity: Number(data.get("quantity")),
     });
-
-    alert("Added to cart!");
+    e_status.replaceChildren("Added to cart. ", create("a", { href: "/cart.html" }, "View Cart"));
   } catch (error) {
-    alert(error instanceof Error ? error.message : "Could not update cart.");
+    e_quantityError.textContent = error instanceof Error ? error.message : "Your cart could not be updated.";
+    e_quantityError.hidden = false;
+    e_quantity.setAttribute("aria-invalid", "true");
+    e_quantity.focus();
   }
 }
 
+e_form.noValidate = true;
 e_form.addEventListener("submit", handleAdd);
 
-const addButton = element<HTMLButtonElement>("button[type=submit]");
-addButton.disabled = true;
-loadProducts()
-  .then(() => {
-    addButton.disabled = false;
-  })
-  .catch((error: unknown) => {
-    e_name.textContent = error instanceof Error ? error.message : "Could not load product.";
-  });
+loadProduct().catch(() => {
+  e_main.replaceChildren(buildError("This product could not load.", () => location.reload(), "h1"));
+});

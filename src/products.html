@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mandrips</title>
+    <title>Products | Mandrips</title>
+    <meta name="description" content="Browse shirts, polos, hoodies, sweaters, hats, and pants." />
     <link rel="stylesheet" href="/code/common.css" />
     <link rel="stylesheet" href="/code/pages/products.css" />
     <script type="module" src="/code/main.js"></script>
@@ -13,17 +14,18 @@
     <nav>
       <!-- To be added by JavaScript -->
     </nav>
-    <main class="container">
-      <form class="filters hidden">
-        <div class="category">
-          <span class="title">Type</span>
+    <main>
+      <h1 class="visually-hidden">Products</h1>
+      <form id="filters" class="filters hidden">
+        <fieldset class="category">
+          <legend class="title">Type</legend>
           <label>
             <input type="checkbox" name="type" value="shirt" checked />
-            <span>T-Shirt</span>
+            <span>T-Shirts</span>
           </label>
           <label>
             <input type="checkbox" name="type" value="polo" checked />
-            <span>Polo Shirt</span>
+            <span>Polo Shirts</span>
           </label>
           <label>
             <input type="checkbox" name="type" value="hoodie" checked />
@@ -41,9 +43,9 @@
             <input type="checkbox" name="type" value="pants" checked />
             <span>Pants</span>
           </label>
-        </div>
-        <div class="category">
-          <span class="title">Price Range</span>
+        </fieldset>
+        <fieldset class="category">
+          <legend class="title">Price Range</legend>
           <label>
             <input type="radio" name="price" value="all" checked />
             <span>All</span>
@@ -54,22 +56,36 @@
           </label>
           <label>
             <input type="radio" name="price" value="mid" />
-            <span>$10 to $29</span>
+            <span>$10 to $29.99</span>
           </label>
           <label>
             <input type="radio" name="price" value="high" />
-            <span>Over $30</span>
+            <span>$30 and Up</span>
           </label>
-        </div>
+        </fieldset>
         <div>
-          <button id="filterButton" class="primary" type="submit">Filter</button>
+          <button class="primary" type="submit">Filter</button>
           <button id="closeButton" type="button">Close</button>
         </div>
       </form>
-      <div class="products">
-        <!-- To be added by JavaScript -->
+      <div class="products" aria-busy="true">
+        <div class="product skeleton"></div>
+        <div class="product skeleton"></div>
+        <div class="product skeleton"></div>
+        <div class="product skeleton"></div>
+        <div class="product skeleton"></div>
+        <div class="product skeleton"></div>
+        <div class="product skeleton"></div>
+        <div class="product skeleton"></div>
       </div>
-      <button id="toggleButton" class="circle primary filter-button" type="button" aria-label="Filter Products">
+      <button
+        id="toggleButton"
+        class="circle primary filter-button"
+        type="button"
+        aria-controls="filters"
+        aria-expanded="false"
+        aria-label="Filter Products"
+      >
         <span class="icon filter"></span>
       </button>
     </main>
