@@ -4,6 +4,11 @@ main {
 
 main > .message {
   width: min(32rem, 100%);
+  min-width: 0;
+}
+
+.message .title {
+  overflow-wrap: anywhere;
 }
 
 .message .summary {
@@ -44,6 +49,17 @@ main > .message {
 
 .summary .detail:last-child dt {
   color: inherit;
+}
+
+@media (max-width: 480px) {
+  .message .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .message .actions .primary {
+    grid-column: 1 / -1;
+  }
 }
 
 @media print {

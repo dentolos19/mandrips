@@ -321,11 +321,15 @@ main:has(> .message) {
   /* Adding to the cart stays in reach below a tall product photo. */
   .purchase {
     margin: 0 calc(-1 * var(--gutter));
-    padding: 0.75rem var(--gutter);
+    padding: 0.625rem var(--gutter);
     position: sticky;
     bottom: 0;
     background-color: white;
     border-top: var(--border);
+  }
+
+  #cartStatus:not(:empty) {
+    margin-top: 0.5rem;
   }
 
   .more {
