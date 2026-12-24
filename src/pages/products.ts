@@ -1,7 +1,7 @@
-import { filterProducts, getActiveFilters } from "../catalog.js";
 import { buildError, buildMessage } from "../components/message.js";
-import { getProducts, type Product, type ProductColor } from "../database.js";
-import { create, element, formatCents, toCents } from "../utils.js";
+import { filterProducts, getActiveFilters } from "../lib/catalog.js";
+import { getProducts, type Product, type ProductColor } from "../lib/database.js";
+import { create, element, formatCents, toCents } from "../lib/utils.js";
 
 const e_products = element(".products");
 const e_filters = element<HTMLFormElement>(".filters");

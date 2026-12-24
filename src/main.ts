@@ -1,6 +1,6 @@
 import { showDialog } from "./components/dialog.js";
 import { build as buildNavigation, refreshCartCount } from "./components/navigation.js";
-import { element } from "./utils.js";
+import { element } from "./lib/utils.js";
 
 element("head").insertAdjacentHTML(
   "beforeend",

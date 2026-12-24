@@ -1,5 +1,5 @@
-import { getCartCount } from "../cart.js";
-import { create } from "../utils.js";
+import { getCartCount } from "../lib/cart.js";
+import { create } from "../lib/utils.js";
 
 const links = [
   {

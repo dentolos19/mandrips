@@ -10,8 +10,8 @@ An audit of the Alchemy deployment found five gaps. Unknown paths returned the s
 
 ## Decision
 
-- `notFoundHandling` is `404-page`, and [`src/404.html`](../../src/404.html) is the page. No code relied on the fallback: every link and redirect names a real `.html` file or `/`, and the data file is fetched by its exact path.
-- [`src/_headers`](../../src/_headers) caches `/assets/*` for a day. Nothing is `immutable`, because no file name carries a content hash. Pages and unhashed scripts keep revalidating.
+- `notFoundHandling` is `404-page`, and [`src/pages/404.html`](../../src/pages/404.html) is the page. No code relied on the fallback: every link and redirect names a real `.html` file or `/`, and the data file is fetched by its exact path.
+- [`public/_headers`](../../public/_headers) caches `/assets/*` for a day. Nothing is `immutable`, because no file name carries a content hash. Pages and unhashed scripts keep revalidating.
 - The deployment workflow no longer cancels a running deployment.
 - The production Worker has `RemovalPolicy.protect`. Other stages do not, so they can still be destroyed.
 - A weekly [drift workflow](../../.github/workflows/drift.yml) runs `just drift` and fails when it finds drift. It never repairs.

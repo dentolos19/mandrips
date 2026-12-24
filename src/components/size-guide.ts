@@ -1,4 +1,4 @@
-import { create } from "../utils.js";
+import { create } from "../lib/utils.js";
 import { showDialog } from "./dialog.js";
 
 /** Shows the size guide page in a dialog, so the visitor keeps their place, and marks the row of the selected size. */

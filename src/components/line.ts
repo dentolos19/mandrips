@@ -1,5 +1,5 @@
-import type { CartLine } from "../cart.js";
-import { create, formatCents } from "../utils.js";
+import type { CartLine } from "../lib/cart.js";
+import { create, formatCents } from "../lib/utils.js";
 
 /** One item of an order, as checkout and the receipt list it. */
 export function buildLine({ item, product, price }: CartLine) {

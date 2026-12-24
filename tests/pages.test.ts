@@ -1,10 +1,11 @@
 import { expect, test } from "bun:test";
 
-import { isCurrentPage } from "#/code/components/navigation";
-import catalog from "#/database/products.json";
+import { isCurrentPage } from "#/components/navigation";
+
+import catalog from "../public/database/products.json";
 
 test("card inputs have no name, so a form submission cannot carry them", async () => {
-  const inputs = (await Bun.file("src/checkout.html").text()).match(/<input[^>]*>/g) ?? [];
+  const inputs = (await Bun.file("src/pages/checkout.html").text()).match(/<input[^>]*>/g) ?? [];
   for (const id of ["cardNumber", "expiryDate", "cvv"]) {
     const input = inputs.find((input) => input.includes(`id="${id}"`));
     expect(input).toContain('autocomplete="off"');
@@ -13,7 +14,7 @@ test("card inputs have no name, so a form submission cannot carry them", async (
 });
 
 test("checkout rejects blank text and malformed card details", async () => {
-  const inputs = (await Bun.file("src/checkout.html").text()).match(/<input[^>]*>/g) ?? [];
+  const inputs = (await Bun.file("src/pages/checkout.html").text()).match(/<input[^>]*>/g) ?? [];
   const matches = (id: string, value: string) => {
     const pattern = inputs.find((input) => input.includes(`id="${id}"`))?.match(/pattern="([^"]*)"/)?.[1];
     if (!pattern) throw new Error(`Missing pattern: ${id}`);
@@ -42,11 +43,11 @@ test("the catalog has unique products, whole-cent prices, and images that exist"
   expect(new Set(catalog.map((product) => product.id)).size).toBe(catalog.length);
   for (const product of catalog) {
     expect(product.price).toBe(Number(product.price.toFixed(2)));
-    for (const color of product.colors) expect(await Bun.file(`src${color.url}`).exists()).toBe(true);
+    for (const color of product.colors) expect(await Bun.file(`public${color.url}`).exists()).toBe(true);
   }
 });
 
 test("the web manifest icons exist", async () => {
-  const manifest: { icons: { src: string }[] } = await Bun.file("src/assets/metadata/site.webmanifest").json();
-  for (const icon of manifest.icons) expect(await Bun.file(`src${icon.src}`).exists()).toBe(true);
+  const manifest: { icons: { src: string }[] } = await Bun.file("public/assets/metadata/site.webmanifest").json();
+  for (const icon of manifest.icons) expect(await Bun.file(`public${icon.src}`).exists()).toBe(true);
 });

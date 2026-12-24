@@ -12,7 +12,7 @@ import {
   priceCart,
   pushCart,
   setCart,
-} from "#/code/cart";
+} from "#/lib/cart";
 
 const storage = new Map<string, string>();
 const previousStorage = Object.getOwnPropertyDescriptor(globalThis, "localStorage");

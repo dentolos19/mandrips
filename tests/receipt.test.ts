@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, expect, test } from "bun:test";
 
-import { createOrderNumber, readReceipt, saveReceipt } from "#/code/receipt";
+import { createOrderNumber, readReceipt, saveReceipt } from "#/lib/receipt";
 
 const storage = new Map<string, string>();
 let address = "";

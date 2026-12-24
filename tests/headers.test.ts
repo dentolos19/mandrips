@@ -3,7 +3,7 @@ import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 
 const headers = new Map(
-  (await Bun.file("src/_headers").text())
+  (await Bun.file("public/_headers").text())
     .split(/^(?=\/)/m)
     .filter((block) => block.startsWith("/"))
     .map((block) => {

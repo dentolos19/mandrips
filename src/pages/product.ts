@@ -1,10 +1,10 @@
-import { getQuantityError, maximumQuantity, pushCart } from "../cart.js";
-import { getRelatedProducts, typeNames } from "../catalog.js";
 import { buildError, buildLink, buildMessage } from "../components/message.js";
 import { refreshCartCount } from "../components/navigation.js";
 import { showSizeGuide } from "../components/size-guide.js";
-import { getProductColors, getProducts } from "../database.js";
-import { create, element, formatCents, setSearchParams, toCents } from "../utils.js";
+import { getQuantityError, maximumQuantity, pushCart } from "../lib/cart.js";
+import { getRelatedProducts, typeNames } from "../lib/catalog.js";
+import { getProductColors, getProducts } from "../lib/database.js";
+import { create, element, formatCents, setSearchParams, toCents } from "../lib/utils.js";
 
 const sizes = [
   {

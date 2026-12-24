@@ -1,8 +1,8 @@
-import { clearCart, getPricedCart } from "../cart.js";
 import { buildLine } from "../components/line.js";
 import { buildError, buildLink, buildMessage } from "../components/message.js";
-import { createOrderNumber, saveReceipt } from "../receipt.js";
-import { element, formatCents } from "../utils.js";
+import { clearCart, getPricedCart } from "../lib/cart.js";
+import { createOrderNumber, saveReceipt } from "../lib/receipt.js";
+import { element, formatCents } from "../lib/utils.js";
 
 const e_main = element("main");
 const e_form = element<HTMLFormElement>("form");

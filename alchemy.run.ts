@@ -38,7 +38,7 @@ export const App = Effect.gen(function* () {
     outdir: "dist",
     compatibility: { date: "2026-10-01" },
     // A path without a matching file serves `404.html` with a 404. HTML handling keeps Cloudflare's default,
-    // `auto-trailing-slash`, so `/products` serves `products.html`. Cache headers come from `src/_headers`.
+    // `auto-trailing-slash`, so `/products` serves `products.html`. Cache headers come from `public/_headers`.
     assets: { notFoundHandling: "404-page" },
     // Production is served only on its custom domain; other stages use their workers.dev URL.
     domain: production ? domain : undefined,

@@ -85,7 +85,7 @@ if (scenario === "clear-before-load" || scenario === "unavailable-only") {
   });
   Object.defineProperty(globalThis, "fetch", { value: () => pendingCatalog });
 
-  await import("#/code/pages/cart");
+  await import("#/pages/cart");
   if (scenario === "clear-before-load") storage.delete("cart");
   resolveCatalog(
     Response.json([

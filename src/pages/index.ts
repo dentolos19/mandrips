@@ -1,4 +1,4 @@
-import { element } from "../utils.js";
+import { element } from "../lib/utils.js";
 
 const e_video = element<HTMLVideoElement>("video");
 const e_playback = element<HTMLButtonElement>("#playbackButton");

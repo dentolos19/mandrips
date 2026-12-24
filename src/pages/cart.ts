@@ -1,3 +1,6 @@
+import { showDialog } from "../components/dialog.js";
+import { buildError, buildLink, buildMessage } from "../components/message.js";
+import { refreshCartCount } from "../components/navigation.js";
 import {
   type CartItem,
   type CartLine,
@@ -8,12 +11,9 @@ import {
   popCart,
   priceCart,
   setCart,
-} from "../cart.js";
-import { showDialog } from "../components/dialog.js";
-import { buildError, buildLink, buildMessage } from "../components/message.js";
-import { refreshCartCount } from "../components/navigation.js";
-import { getProductsColors } from "../database.js";
-import { create, element, formatCents } from "../utils.js";
+} from "../lib/cart.js";
+import { getProductsColors } from "../lib/database.js";
+import { create, element, formatCents } from "../lib/utils.js";
 
 const e_items = element(".items");
 const e_subtotal = element("#subtotal");

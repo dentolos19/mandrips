@@ -1,9 +1,9 @@
-import { parseCart, priceCart } from "../cart.js";
 import { buildLine } from "../components/line.js";
 import { buildLink, buildMessage } from "../components/message.js";
-import { getProductsColors } from "../database.js";
-import { readReceipt } from "../receipt.js";
-import { element, formatCents } from "../utils.js";
+import { parseCart, priceCart } from "../lib/cart.js";
+import { getProductsColors } from "../lib/database.js";
+import { readReceipt } from "../lib/receipt.js";
+import { element, formatCents } from "../lib/utils.js";
 
 const receipt = readReceipt();
 

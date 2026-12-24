@@ -1,4 +1,4 @@
-import { create } from "../utils.js";
+import { create } from "../lib/utils.js";
 
 type Message = { title: string; text: string; actions: HTMLElement[]; heading?: "h1" | "h2" };
 
