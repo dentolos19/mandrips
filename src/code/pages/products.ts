@@ -6,6 +6,7 @@ import { create, element, formatCents, toCents } from "../utils.js";
 const e_products = element(".products");
 const e_filters = element<HTMLFormElement>(".filters");
 const e_count = element("#productCount");
+const e_chips = element(".chips");
 const e_toggleButton = element("#toggleButton");
 const e_toggleLabel = element("#toggleLabel");
 const e_resetButton = element("#resetButton");
@@ -54,6 +55,28 @@ function buildEmpty() {
   return buildMessage({ title: "No Products Found", text: "No products match these filters.", actions: [button] });
 }
 
+/** Lists the filters in use, so a visitor who follows a type link sees why the catalog is short, and can undo it. */
+function refreshChips() {
+  const inputs = [...e_filters.querySelectorAll("input")].filter((input) => input.checked && input.value !== "all");
+  e_chips.hidden = inputs.length === 0;
+  e_chips.replaceChildren(
+    ...inputs.map((input, index) => {
+      const name = input.labels?.[0]?.textContent.trim() ?? input.value;
+      const button = create("button", { type: "button" }, name, create("span", { className: "icon xmark" }));
+      button.setAttribute("aria-label", `Remove Filter: ${name}`);
+      button.addEventListener("click", () => {
+        if (input.type === "radio") element<HTMLInputElement>("input[name=price][value=all]").checked = true;
+        else input.checked = false;
+        refreshProducts();
+        // The button is gone, so move the focus to the filter that took its place.
+        const buttons = e_chips.querySelectorAll("button");
+        (buttons[Math.min(index, buttons.length - 1)] ?? e_toggleButton).focus();
+      });
+      return create("li", {}, button);
+    }),
+  );
+}
+
 async function loadProducts() {
   const products = await getProducts();
   const filters = new FormData(e_filters);
@@ -67,6 +90,7 @@ async function loadProducts() {
 }
 
 function refreshProducts() {
+  refreshChips();
   loadProducts()
     .catch(() => {
       e_count.textContent = "";

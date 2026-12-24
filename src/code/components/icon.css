@@ -31,6 +31,10 @@
   mask-image: url("/assets/icons/trash.svg");
 }
 
+.icon.xmark {
+  mask-image: url("/assets/icons/xmark.svg");
+}
+
 @media (forced-colors: active) {
   .icon {
     background-color: CanvasText;

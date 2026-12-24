@@ -24,6 +24,28 @@ main {
   color: var(--neutral-500);
 }
 
+.chips {
+  margin: 0;
+  padding: var(--gutter) var(--gutter) 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.chips button {
+  padding: 0 0.75rem;
+  color: var(--primary-300);
+  background-color: var(--neutral-300);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.chips button:enabled:hover {
+  color: var(--primary-300);
+  background-color: var(--neutral-400);
+}
+
 .catalog {
   display: grid;
   grid-template-columns: 16rem minmax(0, 1fr);

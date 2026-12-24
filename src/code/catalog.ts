@@ -1,5 +1,14 @@
 import type { Product } from "./database.js";
 
+export const typeNames = new Map([
+  ["shirt", "T-Shirts"],
+  ["polo", "Polo Shirts"],
+  ["hoodie", "Hoodies"],
+  ["sweater", "Sweaters"],
+  ["hat", "Hats"],
+  ["pants", "Pants"],
+]);
+
 const prices = new Map<string, (price: number) => boolean>([
   ["low", (price) => price < 10],
   ["mid", (price) => price >= 10 && price < 30],

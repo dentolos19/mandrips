@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { filterProducts, getActiveFilters, getRelatedProducts } from "#/code/catalog";
+import { filterProducts, getActiveFilters, getRelatedProducts, typeNames } from "#/code/catalog";
 import catalog from "#/database/products.json";
 
 const count = (query: string) => filterProducts(catalog, new URLSearchParams(query)).length;
@@ -52,4 +52,14 @@ test("related products leave out the product itself and put its type first", () 
   expect(related[0]).toMatchObject({ id: 10, type: "polo" });
   for (const product of catalog)
     expect(getRelatedProducts(catalog, product.id, catalog.length).map(({ id }) => id)).not.toContain(product.id);
+});
+
+test("every product type has a name, and the filters and the home page use the same one", async () => {
+  const filters = await Bun.file("src/products.html").text();
+  const home = await Bun.file("src/index.html").text();
+  for (const product of catalog) expect(typeNames.has(product.type)).toBe(true);
+  for (const [type, name] of typeNames) {
+    expect(filters).toMatch(new RegExp(`value="${type}" />\\s*<span>${name}</span>`));
+    expect(home).toMatch(new RegExp(`\\?type=${type}">\\s*<img[^>]*>\\s*${name}\\s*</a>`));
+  }
 });
