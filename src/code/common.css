@@ -4,9 +4,12 @@
 @import "components/font.css";
 @import "components/icon.css";
 @import "components/input.css";
+@import "components/line.css";
 @import "components/message.css";
 @import "components/navigation.css";
 @import "components/skeleton.css";
+@import "components/stepper.css";
+@import "components/table.css";
 
 *,
 *::before,

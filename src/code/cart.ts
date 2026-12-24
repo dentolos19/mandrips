@@ -34,9 +34,10 @@ function readItem(value: unknown): CartItem | undefined {
   return { id, color: value.color, size: value.size, quantity: Math.min(quantity, maximumQuantity) };
 }
 
-export function getCart(): CartItem[] {
+/** Reads saved items, leaving out malformed ones and merging duplicates. */
+export function parseCart(text: string): CartItem[] {
   try {
-    const data: unknown = JSON.parse(localStorage.getItem("cart") ?? "[]");
+    const data: unknown = JSON.parse(text);
     if (!Array.isArray(data)) return [];
     const cart: CartItem[] = [];
     for (const value of data as unknown[]) {
@@ -47,6 +48,14 @@ export function getCart(): CartItem[] {
       else cart.push(item);
     }
     return cart;
+  } catch {
+    return [];
+  }
+}
+
+export function getCart(): CartItem[] {
+  try {
+    return parseCart(localStorage.getItem("cart") ?? "[]");
   } catch {
     return [];
   }
@@ -90,6 +99,8 @@ export function popCart(item: CartItem) {
   setCart(getCart().filter((entry) => !isSameItem(entry, item)));
 }
 
+export type CartLine = ReturnType<typeof priceCart>["lines"][number];
+
 /** Prices the available items in whole cents. Prices include the 9% tax, so the subtotal and tax always add up to the total. */
 export function priceCart(cart: CartItem[], products: ColoredProduct[]) {
   const lines = cart.flatMap((item) => {
@@ -101,7 +112,7 @@ export function priceCart(cart: CartItem[], products: ColoredProduct[]) {
   return { lines, subtotal, tax: total - subtotal, total };
 }
 
-export async function getCartTotal() {
+export async function getPricedCart() {
   const products = await getProductsColors();
-  return priceCart(getCart(), products).total;
+  return priceCart(getCart(), products);
 }

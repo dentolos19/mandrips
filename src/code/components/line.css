@@ -1,0 +1,44 @@
+.lines {
+  margin: 1rem 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+}
+
+.lines .line {
+  min-height: 4rem;
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.875rem;
+  line-height: 1.35;
+}
+
+.lines .line.skeleton {
+  border-radius: var(--component-radius);
+}
+
+.lines .line img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  display: block;
+  object-fit: cover;
+  background-color: var(--neutral-300);
+  border-radius: var(--component-radius);
+}
+
+.lines .line .name {
+  font-weight: 500;
+}
+
+.lines .line .subtitle {
+  color: var(--neutral-500);
+  font-size: 0.875rem;
+}
+
+.lines .line .price {
+  align-self: start;
+  padding-top: 0.625rem;
+  font-variant-numeric: tabular-nums;
+}

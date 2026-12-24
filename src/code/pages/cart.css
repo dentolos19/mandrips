@@ -5,8 +5,13 @@ main {
   max-width: 72rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 22rem;
+  grid-template-rows: auto 1fr;
   align-items: start;
-  gap: 1.5rem 2.5rem;
+  gap: 1rem 2.5rem;
+}
+
+main > .heading {
+  grid-column: 1 / -1;
 }
 
 .content {
@@ -101,15 +106,14 @@ main {
   box-shadow: none;
 }
 
-.item .quantity {
-  min-width: 2rem;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
+.item .actions > button {
+  border-color: transparent;
+  background-color: transparent;
 }
 
-.item .actions button:last-child {
-  margin-left: 0.5rem;
+.item .actions > button:hover {
+  color: var(--error);
+  background-color: var(--neutral-300);
 }
 
 .item .price {
@@ -135,7 +139,8 @@ main:has(.message) {
   grid-template-columns: minmax(0, 1fr);
 }
 
-main:has(.message) .details {
+main:has(.message) .details,
+main:has(.message) .purchase {
   display: none;
 }
 
@@ -176,22 +181,60 @@ main:has(.message) .details {
   min-height: 3rem;
 }
 
+/* Clearing the cart is rare, so it stays quieter than checking out. */
+#clearButton {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#clearButton:enabled:hover {
+  color: var(--error);
+  background-color: var(--neutral-300);
+}
+
+.purchase {
+  display: none;
+}
+
 @media (max-width: 1024px) {
   main {
     grid-template-columns: minmax(0, 1fr) 18rem;
-    gap: 1.5rem;
+    gap: 1rem 1.5rem;
   }
 }
 
 @media (max-width: 768px) {
   main {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 1fr auto;
-    gap: 1.25rem;
+    padding-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    scroll-padding-bottom: 5rem;
   }
 
-  main:has(.message) {
-    grid-template-rows: 1fr;
+  .content {
+    flex: 1 0 auto;
+  }
+
+  /* Checking out stays in reach below a long cart, as adding to the cart does on a product. */
+  .purchase {
+    margin: 0 calc(-1 * var(--gutter));
+    padding: 0.625rem var(--gutter);
+    display: grid;
+    position: sticky;
+    bottom: 0;
+    background-color: white;
+    border-top: var(--border);
+  }
+
+  .purchase button {
+    min-height: 3rem;
+  }
+
+  #checkoutButton {
+    display: none;
   }
 
   .item {
@@ -217,7 +260,7 @@ main:has(.message) .details {
     gap: 0.25rem;
   }
 
-  .item .actions button:last-child {
+  .item .actions > button {
     margin-left: auto;
   }
 
@@ -229,5 +272,10 @@ main:has(.message) .details {
 
   .details {
     position: static;
+    padding-bottom: 0.75rem;
+  }
+
+  .details .summary {
+    margin-bottom: 0.5rem;
   }
 }

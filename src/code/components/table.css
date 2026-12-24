@@ -1,0 +1,62 @@
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+}
+
+td {
+  white-space: nowrap;
+}
+
+thead th {
+  color: white;
+  background-color: var(--primary-300);
+}
+
+tbody th {
+  color: var(--primary-300);
+}
+
+tbody tr {
+  border-bottom: var(--border);
+}
+
+tbody tr:nth-child(even) {
+  background-color: var(--neutral-200);
+}
+
+/* The navy bar marks the row, so the highlight does not rely on the faint fill. */
+tbody tr.selected {
+  font-weight: 700;
+  background-color: var(--neutral-300);
+  box-shadow: inset 4px 0 0 var(--primary-300);
+}
+
+@media (max-width: 480px) {
+  th,
+  td {
+    padding: 0.75rem 0.5rem;
+  }
+
+  th:first-child {
+    padding-left: 0.75rem;
+  }
+}
+
+/* Keeps every measurement on one line down to 320px, in the dialog too. */
+@media (max-width: 360px) {
+  table {
+    font-size: 0.8125rem;
+  }
+
+  th,
+  td {
+    padding: 0.75rem 0.25rem;
+  }
+}

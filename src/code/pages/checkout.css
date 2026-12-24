@@ -42,51 +42,10 @@ form {
   font-size: 1.25rem;
 }
 
-.lines {
-  margin: 1rem 0;
-  padding: 0;
-  display: grid;
-  gap: 1rem;
-  list-style: none;
+.summary .toggle {
+  display: none;
 }
 
-.line {
-  min-height: 4rem;
-  display: grid;
-  grid-template-columns: 4rem minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.875rem;
-  line-height: 1.35;
-}
-
-.line.skeleton {
-  border-radius: var(--component-radius);
-}
-
-.line img {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  display: block;
-  object-fit: cover;
-  background-color: var(--neutral-300);
-  border-radius: var(--component-radius);
-}
-
-.line .name {
-  font-weight: 500;
-}
-
-.line .subtitle {
-  color: var(--neutral-500);
-  font-size: 0.875rem;
-}
-
-.line .price {
-  align-self: start;
-  padding-top: 0.625rem;
-}
-
-.price,
 .category {
   font-variant-numeric: tabular-nums;
 }
@@ -181,6 +140,31 @@ fieldset.actions {
     position: static;
     grid-column: 1;
     grid-row: auto;
+  }
+
+  /* The form comes first here, so the order folds down to its total until the visitor asks for it. */
+  .summary {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+
+  .summary > * {
+    grid-column: 1 / -1;
+  }
+
+  .summary .title {
+    grid-column: 1;
+  }
+
+  .summary .toggle {
+    display: inline-flex;
+    grid-column: 2;
+  }
+
+  .summary:not(.open) .lines,
+  .summary:not(.open) .category:not(.total) {
+    display: none;
   }
 }
 

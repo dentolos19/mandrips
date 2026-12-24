@@ -4,9 +4,10 @@ import {
   clearCart,
   getCart,
   getCartCount,
-  getCartTotal,
+  getPricedCart,
   getQuantityError,
   maximumQuantity,
+  parseCart,
   popCart,
   priceCart,
   pushCart,
@@ -75,7 +76,7 @@ test("removed products stay removed when another product is updated", () => {
 
 test("totals ignore stale products and invalid colors, rejecting invalid additions", async () => {
   setCart([item, { ...item, id: 99 }, { ...item, color: "Missing" }]);
-  expect(await getCartTotal()).toBe(2180);
+  expect((await getPricedCart()).total).toBe(2180);
   expect(() => pushCart({ ...item, quantity: 0 })).toThrow();
   setCart([{ ...item, quantity: Number.MAX_SAFE_INTEGER }]);
   expect(() => pushCart(item)).toThrow();
@@ -136,4 +137,10 @@ test("lines, subtotal, and tax add up to the total in whole cents", () => {
       expect(subtotal + tax).toBe(total);
       expect(Math.abs(subtotal * 0.09 - tax)).toBeLessThanOrEqual(0.55);
     }
+});
+
+test("items saved on a receipt read back, and anything else reads as empty", () => {
+  const item = { id: 1, color: "Black", size: "Medium", quantity: 2 };
+  expect(parseCart(JSON.stringify([item, { id: 1 }]))).toEqual([item]);
+  for (const text of ["", "{", "null", '{"id":1}']) expect(parseCart(text)).toEqual([]);
 });

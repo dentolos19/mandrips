@@ -1,5 +1,6 @@
 import {
   type CartItem,
+  type CartLine,
   clearCart,
   getCart,
   isSameItem,
@@ -14,8 +15,6 @@ import { refreshCartCount } from "../components/navigation.js";
 import { getProductsColors } from "../database.js";
 import { create, element, formatCents } from "../utils.js";
 
-type CartLine = ReturnType<typeof priceCart>["lines"][number];
-
 const e_items = element(".items");
 const e_subtotal = element("#subtotal");
 const e_tax = element("#tax");
@@ -23,6 +22,7 @@ const e_total = element("#total");
 const e_heading = element(".heading");
 const e_error = element("#cartError");
 const e_checkoutButton = element<HTMLButtonElement>("#checkoutButton");
+const e_purchaseButton = element<HTMLButtonElement>("#purchaseButton");
 const e_clearButton = element<HTMLButtonElement>("#clearButton");
 
 function buildAction(item: CartItem, icon: string, label: string, handle: () => void) {
@@ -63,12 +63,16 @@ function buildItem({ item, product, price }: CartLine) {
     create(
       "div",
       { className: "actions" },
-      buildAction(item, "minus", "Decrease Quantity", () => {
-        if (item.quantity === 1) removeItem(item, product.name);
-        else changeQuantity(item, -1);
-      }),
-      quantity,
-      increment,
+      create(
+        "div",
+        { className: "stepper" },
+        buildAction(item, "minus", "Decrease Quantity", () => {
+          if (item.quantity === 1) removeItem(item, product.name);
+          else changeQuantity(item, -1);
+        }),
+        quantity,
+        increment,
+      ),
       buildAction(item, "trash", "Delete", () => removeItem(item, product.name)),
     ),
     create("div", { className: "price" }, formatCents(price)),
@@ -108,6 +112,8 @@ async function loadCart() {
   e_subtotal.textContent = formatCents(subtotal);
   e_tax.textContent = formatCents(tax);
   e_total.textContent = formatCents(total);
+  e_purchaseButton.disabled = lines.length === 0;
+  e_purchaseButton.textContent = lines.length === 0 ? "Checkout" : `Checkout for ${formatCents(total)}`;
   e_checkoutButton.disabled = lines.length === 0;
   e_clearButton.disabled = cart.length === 0;
   refreshCartCount();
@@ -181,9 +187,10 @@ async function handleClear() {
   e_heading.focus();
 }
 
-e_checkoutButton.addEventListener("click", () => {
-  location.href = "/checkout.html";
-});
+for (const button of [e_checkoutButton, e_purchaseButton])
+  button.addEventListener("click", () => {
+    location.href = "/checkout.html";
+  });
 e_clearButton.addEventListener("click", handleClear);
 // The browser can restore this page as it was left, after an order already emptied the cart.
 window.addEventListener("pageshow", (event) => {

@@ -1,8 +1,8 @@
-import { clearCart, getCart, getCartTotal, priceCart } from "../cart.js";
+import { clearCart, getPricedCart } from "../cart.js";
+import { buildLine } from "../components/line.js";
 import { buildError, buildLink, buildMessage } from "../components/message.js";
-import { getProductsColors } from "../database.js";
 import { createOrderNumber, saveReceipt } from "../receipt.js";
-import { create, element, formatCents } from "../utils.js";
+import { element, formatCents } from "../utils.js";
 
 const e_main = element("main");
 const e_form = element<HTMLFormElement>("form");
@@ -12,6 +12,8 @@ const e_subtotal = element("#subtotal");
 const e_tax = element("#tax");
 const e_total = element("#total");
 const e_submit = element<HTMLButtonElement>("button[type=submit]");
+const e_summary = element(".summary");
+const e_summaryToggle = element("#summaryToggle");
 const inputs = [...e_form.querySelectorAll("input")];
 
 function validate(input: HTMLInputElement) {
@@ -45,7 +47,7 @@ async function handleOrder(event: SubmitEvent) {
   }
   e_submit.disabled = true;
   try {
-    const total = await getCartTotal();
+    const { lines, total } = await getPricedCart();
     if (total <= 0) {
       showEmpty();
       return;
@@ -62,6 +64,7 @@ async function handleOrder(event: SubmitEvent) {
       orderDate: new Date().toLocaleDateString("en-SG"),
       paymentType: "Credit Card",
       paymentTotal: formatCents(total),
+      items: JSON.stringify(lines.map((line) => line.item)),
     });
     saveReceipt(receipt);
     clearCart();
@@ -74,24 +77,9 @@ async function handleOrder(event: SubmitEvent) {
   }
 }
 
-function buildLine({ item, product, price }: ReturnType<typeof priceCart>["lines"][number]) {
-  return create(
-    "li",
-    { className: "line" },
-    create("img", { alt: "", src: product.colorUrl }),
-    create(
-      "div",
-      {},
-      create("div", { className: "name" }, product.name),
-      create("div", { className: "subtitle" }, `${product.colorName}, ${item.size}, Quantity\u00a0${item.quantity}`),
-    ),
-    create("div", { className: "price" }, formatCents(price)),
-  );
-}
-
 async function loadCheckout() {
   try {
-    const { lines, subtotal, tax, total } = priceCart(getCart(), await getProductsColors());
+    const { lines, subtotal, tax, total } = await getPricedCart();
     if (total <= 0) {
       showEmpty();
       return;
@@ -108,6 +96,11 @@ async function loadCheckout() {
   }
 }
 
+e_summaryToggle.addEventListener("click", () => {
+  const open = e_summary.classList.toggle("open");
+  e_summaryToggle.setAttribute("aria-expanded", String(open));
+  e_summaryToggle.textContent = open ? "Hide Items" : "Show Items";
+});
 e_form.noValidate = true;
 e_form.addEventListener("submit", handleOrder);
 for (const input of inputs) {

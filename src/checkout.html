@@ -18,7 +18,10 @@
       <h1 class="heading">Checkout</h1>
       <aside class="summary" aria-labelledby="summaryTitle">
         <h2 id="summaryTitle" class="title">Your Order</h2>
-        <ul class="lines" aria-busy="true">
+        <button id="summaryToggle" class="toggle" type="button" aria-expanded="false" aria-controls="orderLines">
+          Show Items
+        </button>
+        <ul id="orderLines" class="lines" aria-busy="true">
           <li class="line skeleton"></li>
           <li class="line skeleton"></li>
         </ul>

@@ -1,8 +1,21 @@
+import { parseCart, priceCart } from "../cart.js";
+import { buildLine } from "../components/line.js";
 import { buildLink, buildMessage } from "../components/message.js";
+import { getProductsColors } from "../database.js";
 import { readReceipt } from "../receipt.js";
-import { element } from "../utils.js";
+import { element, formatCents } from "../utils.js";
 
 const receipt = readReceipt();
+
+/** Lists what was ordered. Older receipts hold no items, and a price that changed since would contradict the total. */
+async function loadItems(receipt: URLSearchParams) {
+  const items = parseCart(receipt.get("items") ?? "[]");
+  if (items.length === 0) return;
+  const { lines, total } = priceCart(items, await getProductsColors());
+  if (lines.length !== items.length || formatCents(total) !== receipt.get("paymentTotal")) return;
+  element("#receiptItems .lines").replaceChildren(...lines.map(buildLine));
+  element("#receiptItems").hidden = false;
+}
 
 if (receipt) {
   const read = (key: string) => receipt.get(key)?.trim() || "Unknown";
@@ -18,6 +31,9 @@ if (receipt) {
   element("#paymentType").textContent = read("paymentType");
   element("#paymentTotal").textContent = read("paymentTotal");
   element("#receiptButton").addEventListener("click", () => print());
+  // Waiting briefly for the items keeps the receipt from jumping. It still reads well without them, so a slow or failed
+  // catalog never holds it back.
+  await Promise.race([loadItems(receipt).catch(() => {}), new Promise((resolve) => setTimeout(resolve, 1000))]);
   element(".message").hidden = false;
 } else {
   element("main").replaceChildren(
