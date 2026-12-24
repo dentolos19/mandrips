@@ -10,8 +10,10 @@ export function addSharedHead(file: string, html: string) {
 
   const path = publicPages[file];
   const tags = [
-    `<link rel="icon" href="/favicon.ico" sizes="48x48" />`,
+    // Holds sizes up to 48 px, but saying 32 keeps Chrome from picking it over the SVG.
+    `<link rel="icon" href="/favicon.ico" sizes="32x32" />`,
     `<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />`,
+    `<link rel="icon" type="image/svg+xml" href="/icon.svg" />`,
     `<link rel="apple-touch-icon" href="/apple-touch-icon.png" />`,
     `<link rel="manifest" href="/site.webmanifest" />`,
     `<meta property="og:type" content="website" />`,
