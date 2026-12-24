@@ -31,6 +31,26 @@ main {
   max-width: 30rem;
 }
 
+.trail {
+  margin: calc((1.5rem - var(--control-height)) / 2) 0 0.25rem;
+  display: flex;
+  align-items: center;
+  font-size: 0.875rem;
+}
+
+.trail a {
+  min-height: var(--control-height);
+  display: flex;
+  align-items: center;
+}
+
+.trail a + a::before {
+  margin: 0 0.5rem;
+  display: inline-block;
+  color: var(--neutral-500);
+  content: "/" / "";
+}
+
 .details .name {
   margin: 0;
   font-size: 2.25rem;
@@ -79,10 +99,6 @@ main {
   position: absolute;
   top: 0;
   right: 0;
-}
-
-.details #quantity {
-  width: 6rem;
 }
 
 .colors,

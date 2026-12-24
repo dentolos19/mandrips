@@ -1,7 +1,8 @@
-import { getQuantityError, pushCart } from "../cart.js";
-import { getRelatedProducts } from "../catalog.js";
+import { getQuantityError, maximumQuantity, pushCart } from "../cart.js";
+import { getRelatedProducts, typeNames } from "../catalog.js";
 import { buildError, buildLink, buildMessage } from "../components/message.js";
 import { refreshCartCount } from "../components/navigation.js";
+import { showSizeGuide } from "../components/size-guide.js";
 import { getProductColors, getProducts } from "../database.js";
 import { create, element, formatCents, setSearchParams, toCents } from "../utils.js";
 
@@ -46,6 +47,9 @@ const e_description = element(".description");
 const e_colors = element(".colors");
 const e_sizes = element(".sizes");
 const e_quantity = element<HTMLInputElement>("#quantity");
+const e_decrease = element<HTMLButtonElement>("#decreaseButton");
+const e_increase = element<HTMLButtonElement>("#increaseButton");
+const e_guide = element<HTMLAnchorElement>(".guide");
 const e_quantityError = element("#quantityError");
 const e_status = element("#cartStatus");
 const e_submit = element<HTMLButtonElement>("button[type=submit]");
@@ -94,6 +98,8 @@ async function loadProduct() {
   const selectedColor = variants.some((variant) => variant.colorName === color) ? color : product.colorName;
   const selectedSize = sizes.find((entry) => entry.id === size || entry.name === size)?.id ?? "M";
   document.title = `${product.name} | Mandrips`;
+  const typeName = typeNames.get(product.type);
+  if (typeName) element(".trail").append(buildLink(typeName, `/products.html?type=${product.type}`, ""));
   e_name.textContent = product.name;
   e_price.textContent = formatCents(toCents(product.price));
   e_description.textContent = product.description;
@@ -135,20 +141,51 @@ async function loadProduct() {
   await loadMore(product.id);
 }
 
+function showQuantityError(message: string) {
+  e_quantityError.textContent = message;
+  e_quantityError.hidden = !message;
+  if (message) e_quantity.setAttribute("aria-invalid", "true");
+  else e_quantity.removeAttribute("aria-invalid");
+}
+
+function refreshStepper() {
+  e_decrease.disabled = e_quantity.valueAsNumber <= 1;
+  e_increase.disabled = e_quantity.valueAsNumber >= maximumQuantity;
+}
+
+function stepQuantity(change: number) {
+  const quantity = Math.trunc(e_quantity.valueAsNumber || 0) + change;
+  e_quantity.valueAsNumber = Math.min(Math.max(quantity, 1), maximumQuantity);
+  showQuantityError("");
+  refreshStepper();
+  // A button that reaches its limit turns off and would drop the focus.
+  if (e_decrease.disabled && change < 0) e_increase.focus();
+  if (e_increase.disabled && change > 0) e_decrease.focus();
+}
+
+async function handleGuide(event: MouseEvent) {
+  // Leave opening a new tab or window to the browser.
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  const selected = new FormData(e_form).get("size");
+  try {
+    await showSizeGuide(sizes.find((entry) => entry.name === selected)?.id ?? "");
+  } catch {
+    location.href = e_guide.href;
+  }
+}
+
 function handleAdd(event: SubmitEvent) {
   event.preventDefault();
   const data = new FormData(e_form);
   const quantity = Number(data.get("quantity"));
   const message = getQuantityError(quantity);
-  e_quantityError.textContent = message;
-  e_quantityError.hidden = !message;
+  showQuantityError(message);
   e_status.replaceChildren();
   if (message) {
-    e_quantity.setAttribute("aria-invalid", "true");
     e_quantity.focus();
     return;
   }
-  e_quantity.removeAttribute("aria-invalid");
   try {
     pushCart({
       id: Number(e_submit.dataset.productId ?? id),
@@ -165,6 +202,11 @@ function handleAdd(event: SubmitEvent) {
 
 e_form.noValidate = true;
 e_form.addEventListener("submit", handleAdd);
+e_decrease.addEventListener("click", () => stepQuantity(-1));
+e_increase.addEventListener("click", () => stepQuantity(1));
+e_quantity.addEventListener("input", refreshStepper);
+e_guide.addEventListener("click", handleGuide);
+refreshStepper();
 
 loadProduct().catch(() => {
   e_main.replaceChildren(buildError("This product could not load.", () => location.reload(), "h1"));

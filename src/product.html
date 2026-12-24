@@ -18,6 +18,9 @@
       <div class="preview"></div>
       <div class="panel">
         <form class="details">
+          <div class="trail" role="navigation" aria-label="Breadcrumb">
+            <a href="/products.html">Products</a>
+          </div>
           <h1 class="name"></h1>
           <div class="price"></div>
           <div class="description"></div>
@@ -32,16 +35,25 @@
           </fieldset>
           <div class="field">
             <label class="label" for="quantity">Quantity</label>
-            <input
-              id="quantity"
-              type="number"
-              name="quantity"
-              value="1"
-              min="1"
-              max="999"
-              inputmode="numeric"
-              aria-describedby="quantityError"
-            />
+            <div class="stepper">
+              <button id="decreaseButton" type="button" aria-label="Decrease Quantity" disabled>
+                <span class="icon minus"></span>
+              </button>
+              <input
+                id="quantity"
+                class="quantity"
+                type="number"
+                name="quantity"
+                value="1"
+                min="1"
+                max="999"
+                inputmode="numeric"
+                aria-describedby="quantityError"
+              />
+              <button id="increaseButton" type="button" aria-label="Increase Quantity">
+                <span class="icon plus"></span>
+              </button>
+            </div>
             <p id="quantityError" class="error" hidden></p>
           </div>
           <div class="purchase">

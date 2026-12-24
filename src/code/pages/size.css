@@ -7,51 +7,15 @@ main {
   max-width: 44rem;
 }
 
+.content table {
+  margin-top: 1rem;
+}
+
 .content ul {
-  margin: 1rem 0 1.5rem;
+  margin: 1.5rem 0;
   padding-left: 1.25rem;
 }
 
 .content li + li {
   margin-top: 0.25rem;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-
-th,
-td {
-  padding: 0.75rem 1rem;
-  text-align: left;
-}
-
-thead th {
-  color: white;
-  background-color: var(--primary-300);
-}
-
-tbody th {
-  color: var(--primary-300);
-}
-
-tbody tr {
-  border-bottom: var(--border);
-}
-
-tbody tr:nth-child(even) {
-  background-color: var(--neutral-200);
-}
-
-@media (max-width: 480px) {
-  th,
-  td {
-    padding: 0.75rem 0.5rem;
-  }
-
-  th:first-child {
-    padding-left: 0.75rem;
-  }
 }

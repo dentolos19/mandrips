@@ -22,8 +22,28 @@ dialog p {
   margin: 0.75rem 0 1.5rem;
 }
 
+dialog:has(table) {
+  width: min(36rem, 100% - 2 * var(--gutter));
+}
+
+dialog table {
+  margin-top: 1rem;
+}
+
+dialog ul {
+  margin: 1rem 0 1.5rem;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+}
+
 dialog .actions {
   display: flex;
   justify-content: flex-end;
   gap: 0.5rem;
+}
+
+@media (max-width: 360px) {
+  dialog {
+    padding: 1rem;
+  }
 }

@@ -8,12 +8,14 @@ let count = 0;
  */
 export function showDialog({
   title,
-  text,
+  text = "",
+  content = [create("p", {}, text)],
   action,
   cancel,
 }: {
   title: string;
-  text: string;
+  text?: string;
+  content?: Node[];
   action: string;
   cancel?: string;
 }) {
@@ -31,13 +33,15 @@ export function showDialog({
       "form",
       { method: "dialog" },
       create("h2", { className: "title", id }, title),
-      create("p", {}, text),
+      ...content,
       create("div", { className: "actions" }, ...buttons),
     ),
   );
   dialog.setAttribute("aria-labelledby", id);
   document.body.append(dialog);
   dialog.showModal();
+  // Opening focuses the button at the end, which would scroll long content past its start.
+  dialog.scrollTop = 0;
   return new Promise<boolean>((resolve) => {
     dialog.addEventListener("close", () => {
       dialog.remove();
