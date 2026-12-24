@@ -4,7 +4,7 @@
 
 Mandrips is a demonstration online clothing storefront, built as an assignment for the Web Development module at Nanyang Polytechnic. It is non-commercial and not affiliated with Uniqlo.
 
-The site is plain HTML, CSS, and TypeScript browser modules with no framework or backend. Products load from a JSON file, the cart lives in the browser's local storage, and the generated pages are served as static assets from a Cloudflare Worker.
+The site is plain HTML, CSS, and TypeScript, with no framework or backend.
 
 ## Features
 
@@ -31,13 +31,13 @@ The site is plain HTML, CSS, and TypeScript browser modules with no framework or
 
 ### Setup
 
-1. Install dependencies.
+1. Run `just setup` to install packages.
 
    ```sh
    just setup
    ```
 
-2. Start the development server and open `http://localhost:3000`.
+2. Run `just start` and open http://localhost:3000.
 
    ```sh
    just start
