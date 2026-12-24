@@ -35,17 +35,21 @@ Tokens are defined in [`theme.css`](src/code/theme.css):
 - The navigation links to Home, Products, and Cart, and marks the current page's link with `aria-current`. A small drip hangs above that link. Below 576px, Home and Products collapse into a menu, while Cart and its item count stay visible.
 - Pages start with a visible `h1` in the `heading` class, except Home, the product page, and centered messages.
 - The home page repeats the brand banner in [`banner.png`](banner.png): a large navy tagline on light gray, next to the video with five drips that run down once on load. The video always has a pause button.
-- Actions that belong to a long page stay in reach: the product toolbar and open filters stick to the top, and Add to Cart sticks to the bottom below 768px.
+- Actions that belong to a long page stay in reach: the product toolbar and open filters stick to the top, and below 768px Add to Cart and Checkout stick to the bottom.
 - Animation, smooth scrolling, and the home video stop when the visitor prefers reduced motion.
+- Below 960px, the order on the checkout page folds down to its total, so the form comes first.
 - Every page ends with a slim notice that the app is a concept, not for use in real situations. It is the last row of the page grid, so it never covers content.
 
 ## Components
 
-- Shared component styles live in [`src/code/components/`](src/code/components/): buttons, dialogs, icons, inputs, messages, navigation, and skeletons.
+- Shared component styles live in [`src/code/components/`](src/code/components/): buttons, dialogs, icons, inputs, messages, navigation, order lines, skeletons, steppers, and tables.
 - Buttons, and links with the `button` class, use the neutral background, border, component radius, and low shadow. The `primary` modifier uses the primary color, and `danger` the error color.
 - Empty, not-found, and error states use `buildMessage` and `buildError` from [`message.ts`](src/code/components/message.ts). Errors always offer Try Again.
 - Pages ship their loading skeletons in the HTML, and the script replaces them.
 - Destructive actions confirm through `showDialog` from [`dialog.ts`](src/code/components/dialog.ts), with a `danger` button. Do not use `alert` or `confirm`.
 - Product tiles show the name, price, and a small photo of each color below the main photo, never on top of it. Pointing at a color previews it.
+- Active filters show as chips above the catalog. Each chip removes its filter.
+- Quantities use the `stepper` class, on the product page and in the cart. Checkout and the receipt list items with `buildLine` from [`line.ts`](src/code/components/line.ts).
+- Quiet actions, such as deleting an item or clearing the cart, have no border or fill until pointed at.
 - Color options show the photo of that color with its name. Size options are text.
 - Field errors show under the field in an `error` paragraph tied with `aria-describedby`.
