@@ -18,7 +18,9 @@ button,
   border: var(--border);
   border-radius: var(--component-radius);
   box-shadow: var(--low-shadow);
-  transition: background-color 100ms;
+  transition:
+    background-color 100ms,
+    transform 100ms;
 }
 
 button:enabled:hover,
@@ -29,6 +31,7 @@ button:enabled:hover,
 
 button:enabled:active,
 .button:active {
+  transform: scale(0.98);
   background-color: var(--neutral-400);
 }
 

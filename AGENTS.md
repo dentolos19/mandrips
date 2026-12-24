@@ -14,7 +14,7 @@ Mandrips is a demonstration online clothing store built with vanilla HTML, CSS, 
 - Pushing to `main` deploys production.
 - Pages load scripts and styles from `/code/`, which mirrors `src/`: `src/pages/cart.ts` is `/code/pages/cart.js`. Files in `public/` keep their paths. See [0006](docs/decisions/0006-separate-public-files-from-source.md).
 - Use relative `.js` imports between browser modules, since they are not bundled. Use `#/*` only in tests.
-- Never write inline `style` attributes, `<style>`, or inline scripts, or load a file from another site. The [content security policy](docs/guides/deployment.md#response-headers) blocks them, except the home page video.
+- Never write inline `style` attributes, `<style>`, or inline scripts, or load a file from another site. The [content security policy](docs/guides/deployment.md#response-headers) blocks them.
 - Never give the card inputs in `src/pages/checkout.html` a `name`, so no form submission can include them.
 
 ## Documentation

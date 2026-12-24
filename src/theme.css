@@ -1,5 +1,6 @@
 :root {
   /* Colors */
+  --primary-50: #caf0f8;
   --primary-100: #00b4d8;
   --primary-200: #0077b6;
   --primary-300: #03045e;
@@ -19,6 +20,8 @@
 
   --component-radius: 4px;
   --container-radius: 8px;
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
 
   /* Page edges and controls share these, so the logo, content, and touch targets stay aligned. */
   --control-height: 40px;

@@ -56,14 +56,29 @@ a:hover {
 
 nav {
   z-index: 100;
+  view-transition-name: navigation;
 }
 
 main {
   overflow-y: auto;
-  animation: transition 200ms;
+  view-transition-name: content;
+}
+
+/* Moving between pages fades the content while the bar and the notice stay in place. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(content) {
+  animation: transition 120ms reverse both;
+}
+
+::view-transition-new(content) {
+  animation: rise 280ms 60ms var(--ease) both;
 }
 
 .concept-notice {
+  view-transition-name: notice;
   padding: 0.25rem 0.5rem;
   font-size: 0.75rem;
   font-weight: 500;
@@ -101,7 +116,18 @@ main {
   }
 }
 
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
   *,
   *::before,
   *::after {

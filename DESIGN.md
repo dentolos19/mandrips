@@ -24,10 +24,10 @@
 
 - Pages start with a visible `h1` in the `heading` class, except Home, the product page, and centered messages.
 - Below 576px, Home and Products collapse into a menu, while Cart and its item count stay visible.
-- The home page repeats the brand banner in [`banner.png`](banner.png). Its video always has a pause button.
+- The home page opens with clothes from the catalog hanging from the drips. The cutouts in `public/assets/hero` come from the product photos.
 - Actions that belong to a long page stay in reach: the product toolbar and open filters stick to the top, and below 768px Add to Cart and Checkout stick to the bottom.
 - Below 960px, the order on the checkout page folds down to its total, so the form comes first.
-- Animation, smooth scrolling, and the home video stop when the visitor prefers reduced motion.
+- Animation, page transitions, and smooth scrolling stop when the visitor prefers reduced motion.
 - Every page ends with a slim notice that the app is a concept, not for use in real situations. It is the last row of the page grid, so it never covers content.
 
 ## Components

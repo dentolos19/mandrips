@@ -29,11 +29,14 @@ export function refreshCartCount() {
   const e_count = document.querySelector<HTMLElement>("#cartCount");
   if (!e_count) return;
   const count = getCartCount();
+  const isChanged = !e_count.hidden && Number.parseInt(e_count.textContent) !== count;
   e_count.hidden = count === 0;
   e_count.replaceChildren(
     String(count),
     create("span", { className: "visually-hidden" }, count === 1 ? " item" : " items"),
   );
+  if (isChanged && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+    e_count.animate({ transform: ["scale(1.3)", "scale(1)"] }, { duration: 200, easing: "ease-out" });
 }
 
 export function build() {

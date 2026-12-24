@@ -10,7 +10,7 @@ Mandrips is a demonstration online clothing store with the tagline "It fits. It 
 
 ## Core Features
 
-- **Home**: A landing page with the tagline, a video that visitors can pause, and links to the catalog and to each product type.
+- **Home**: A landing page with the tagline, clothes from the shop, and links to the catalog and to each product type.
 - **Disclaimer**: A dialog on first visit explaining that the site is a non-commercial demonstration, remembered once accepted.
 - **Catalog**: Shows each product once, with links to its colors. Filters by type and price range apply as they change, stay in the address, and can be removed one by one. No selected type means every type.
 - **Product Page**: Shows a product with selectable colors, sizes, and quantity, links back to the catalog and its type, and three more products, those of the same type first.
