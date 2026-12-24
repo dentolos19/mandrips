@@ -47,12 +47,13 @@ afterAll(() => {
 beforeEach(() => storage.clear());
 const item = { id: 1, color: "Blue", size: "Medium", quantity: 2 };
 
-test("legacy string quantities normalize and malformed records cannot break the cart", () => {
+test("malformed records cannot break the cart", () => {
   storage.set("cart", "{");
   expect(getCart()).toEqual([]);
   storage.set(
     "cart",
     JSON.stringify([
+      item,
       { ...item, id: "1", quantity: "2" },
       null,
       { ...item, quantity: -1 },
@@ -83,7 +84,7 @@ test("totals ignore stale products and invalid colors, rejecting invalid additio
 });
 
 test("duplicate and oversized saved items merge into one valid item", () => {
-  storage.set("cart", JSON.stringify([{ ...item, id: "1" }, item]));
+  storage.set("cart", JSON.stringify([item, item]));
   expect(getCart()).toEqual([{ ...item, quantity: 4 }]);
   storage.set("cart", JSON.stringify([{ ...item, quantity: 1e15 }]));
   expect(getCart()).toEqual([{ ...item, quantity: maximumQuantity }]);

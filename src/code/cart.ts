@@ -14,7 +14,9 @@ function readItem(value: unknown): CartItem | undefined {
     typeof value !== "object" ||
     value === null ||
     !("id" in value) ||
+    typeof value.id !== "number" ||
     !("quantity" in value) ||
+    typeof value.quantity !== "number" ||
     !("color" in value) ||
     typeof value.color !== "string" ||
     !value.color ||
@@ -23,15 +25,9 @@ function readItem(value: unknown): CartItem | undefined {
     !value.size
   )
     return;
-  if (
-    (typeof value.id !== "string" && typeof value.id !== "number") ||
-    (typeof value.quantity !== "string" && typeof value.quantity !== "number")
-  )
-    return;
-  const id = Number(value.id);
-  const quantity = Number(value.quantity);
+  const { id, quantity, color, size } = value;
   if (!Number.isSafeInteger(id) || id <= 0 || !Number.isSafeInteger(quantity) || quantity <= 0) return;
-  return { id, color: value.color, size: value.size, quantity: Math.min(quantity, maximumQuantity) };
+  return { id, color, size, quantity: Math.min(quantity, maximumQuantity) };
 }
 
 /** Reads saved items, leaving out malformed ones and merging duplicates. */
