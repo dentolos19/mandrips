@@ -2,16 +2,6 @@ import { showDialog } from "./components/dialog.js";
 import { build as buildNavigation, refreshCartCount } from "./components/navigation.js";
 import { element } from "./lib/utils.js";
 
-element("head").insertAdjacentHTML(
-  "beforeend",
-  `
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/metadata/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/metadata/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/assets/metadata/favicon-16x16.png">
-<link rel="manifest" href="/assets/metadata/site.webmanifest">
-  `,
-);
-
 element("nav").replaceWith(buildNavigation());
 refreshCartCount();
 // The cart can change in another tab, or before the browser restores this page as it was left.

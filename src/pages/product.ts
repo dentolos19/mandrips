@@ -98,6 +98,9 @@ async function loadProduct() {
   const selectedColor = variants.some((variant) => variant.colorName === color) ? color : product.colorName;
   const selectedSize = sizes.find((entry) => entry.id === size || entry.name === size)?.id ?? "M";
   document.title = `${product.name} | Mandrips`;
+  element('meta[name="description"]').setAttribute("content", product.description);
+  // Every color and size of a product is one page to a search engine.
+  document.head.append(create("link", { rel: "canonical", href: `${location.origin}/product?id=${product.id}` }));
   const typeName = typeNames.get(product.type);
   if (typeName) element(".trail").append(buildLink(typeName, `/products.html?type=${product.type}`, ""));
   e_name.textContent = product.name;

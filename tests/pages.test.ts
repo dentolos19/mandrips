@@ -48,6 +48,6 @@ test("the catalog has unique products, whole-cent prices, and images that exist"
 });
 
 test("the web manifest icons exist", async () => {
-  const manifest: { icons: { src: string }[] } = await Bun.file("public/assets/metadata/site.webmanifest").json();
+  const manifest: { icons: { src: string }[] } = await Bun.file("public/site.webmanifest").json();
   for (const icon of manifest.icons) expect(await Bun.file(`public${icon.src}`).exists()).toBe(true);
 });

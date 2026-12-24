@@ -2,11 +2,13 @@ import { watch } from "node:fs";
 import { cp, readdir, rm, stat } from "node:fs/promises";
 import { basename, join } from "node:path";
 
+import { addSharedHead } from "./head";
+
 const folders = ["public", "src"];
 const transpiler = new Bun.Transpiler({ loader: "ts", target: "browser" });
 
 /**
- * Files in `public` keep their paths. Pages move to the root of the site, and every other source file goes under
+ * Files in `public` keep their paths. Pages get the shared head and move to the root of the site, and every other source file goes under
  * `/code`, where the pages load it from.
  */
 async function build() {
@@ -14,7 +16,8 @@ async function build() {
   await cp("public", "dist", { recursive: true, filter: (path) => !path.endsWith(".DS_Store") });
   for (const path of await readdir("src", { recursive: true })) {
     const source = Bun.file(join("src", path));
-    if (path.endsWith(".html")) await Bun.write(join("dist", basename(path)), source);
+    if (path.endsWith(".html"))
+      await Bun.write(join("dist", basename(path)), addSharedHead(basename(path), await source.text()));
     else if (path.endsWith(".css")) await Bun.write(join("dist/code", path), source);
     else if (path.endsWith(".ts"))
       await Bun.write(join("dist/code", path.replace(/\.ts$/, ".js")), transpiler.transformSync(await source.text()));
