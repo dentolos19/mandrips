@@ -26,7 +26,7 @@ The site is plain HTML, CSS, and TypeScript browser modules with no framework or
 
 ### Prerequisites
 
-- [Bun](https://bun.sh) 1.4.5 or newer
+- [Bun](https://bun.sh) 1.5 or newer
 - [Just](https://just.systems)
 
 ### Setup

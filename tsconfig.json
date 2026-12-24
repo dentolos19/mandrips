@@ -1,15 +1,20 @@
 {
-  "include": ["src/**/*.ts", "scripts/**/*.ts", "tests/**/*.ts", "alchemy.run.ts"],
+  "include": ["src", "scripts", "tests", "alchemy.run.ts"],
   "compilerOptions": {
-    "target": "ESNext",
-    "module": "ESNext",
+    "target": "es2023",
+    "module": "esnext",
     "moduleResolution": "bundler",
-    "noEmit": true,
-    "skipLibCheck": true,
+    "strict": true,
     "paths": {
       "#/*": ["./src/*"]
     },
     "types": ["bun"],
-    "strict": true
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true
   }
 }

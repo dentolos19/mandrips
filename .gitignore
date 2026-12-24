@@ -11,8 +11,11 @@
 Desktop.ini
 Thumbs.db
 __pycache__/
+build/
+coverage/
 dist/
 node_modules/
+out/
 
 !.env*.template
 !.gitkeep
