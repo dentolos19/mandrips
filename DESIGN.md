@@ -2,17 +2,17 @@
 
 ## Framework
 
-- Pages are static HTML in [`src/`](src/) with no UI framework or component library.
-- Behavior comes from TypeScript modules in [`src/code/`](src/code/). [`main.ts`](src/code/main.ts) loads on every page, injects the navigation, and shows the disclaimer dialog.
-- Icons are Font Awesome SVG files in [`src/assets/icons/`](src/assets/icons/), drawn as masks by the `icon` class so they take the text color.
+- Pages are static HTML in [`src/pages/`](src/pages/) with no UI framework or component library.
+- Behavior comes from TypeScript modules in [`src/`](src/). [`main.ts`](src/main.ts) loads on every page, injects the navigation, and shows the disclaimer dialog.
+- Icons are Font Awesome SVG files in [`public/assets/icons/`](public/assets/icons/), drawn as masks by the `icon` class so they take the text color.
 
 ## Styling
 
-- Styles are plain CSS. Every page loads [`common.css`](src/code/common.css), which imports the theme and shared components, plus its own stylesheet in [`src/code/pages/`](src/code/pages/).
+- Styles are plain CSS. Every page loads [`common.css`](src/common.css), which imports the theme and shared components, plus its own stylesheet in [`src/pages/`](src/pages/).
 
 ## Tokens
 
-Tokens are defined in [`theme.css`](src/code/theme.css):
+Tokens are defined in [`theme.css`](src/theme.css):
 
 - **Primary colors**: `--primary-100` (`#00b4d8`), `--primary-200` (`#0077b6`), and `--primary-300` (`#03045e`). White text needs `--primary-200` or darker to stay readable. Headings, prices, and selected options use `--primary-300`.
 - **Neutral colors**: `--neutral-100` to `--neutral-600`, grays from `rgb(250, 250, 250)` to `rgb(51, 51, 51)`.
@@ -22,7 +22,7 @@ Tokens are defined in [`theme.css`](src/code/theme.css):
 - **Gutter**: `--gutter`, the space between content and the page edge: 1.5rem, or 1rem below 768px. The logo, headings, and content share it.
 - **Radius**: `--component-radius` (4px) for controls and `--container-radius` (8px) for containers.
 - **Shadows**: `--low-shadow` and `--high-shadow`.
-- **Font**: Inter from [`src/assets/fonts/`](src/assets/fonts/), covering Latin scripts and falling back to sans-serif.
+- **Font**: Inter from [`public/assets/fonts/`](public/assets/fonts/), covering Latin scripts and falling back to sans-serif.
 
 ## Brand
 
@@ -42,14 +42,14 @@ Tokens are defined in [`theme.css`](src/code/theme.css):
 
 ## Components
 
-- Shared component styles live in [`src/code/components/`](src/code/components/): buttons, dialogs, icons, inputs, messages, navigation, order lines, skeletons, steppers, and tables.
+- Shared component styles live in [`src/components/`](src/components/): buttons, dialogs, icons, inputs, messages, navigation, order lines, skeletons, steppers, and tables.
 - Buttons, and links with the `button` class, use the neutral background, border, component radius, and low shadow. The `primary` modifier uses the primary color, and `danger` the error color.
-- Empty, not-found, and error states use `buildMessage` and `buildError` from [`message.ts`](src/code/components/message.ts). Errors always offer Try Again.
+- Empty, not-found, and error states use `buildMessage` and `buildError` from [`message.ts`](src/components/message.ts). Errors always offer Try Again.
 - Pages ship their loading skeletons in the HTML, and the script replaces them.
-- Destructive actions confirm through `showDialog` from [`dialog.ts`](src/code/components/dialog.ts), with a `danger` button. Do not use `alert` or `confirm`.
+- Destructive actions confirm through `showDialog` from [`dialog.ts`](src/components/dialog.ts), with a `danger` button. Do not use `alert` or `confirm`.
 - Product tiles show the name, price, and a small photo of each color below the main photo, never on top of it. Pointing at a color previews it.
 - Active filters show as chips above the catalog. Each chip removes its filter.
-- Quantities use the `stepper` class, on the product page and in the cart. Checkout and the receipt list items with `buildLine` from [`line.ts`](src/code/components/line.ts).
+- Quantities use the `stepper` class, on the product page and in the cart. Checkout and the receipt list items with `buildLine` from [`line.ts`](src/components/line.ts).
 - Quiet actions, such as deleting an item or clearing the cart, have no border or fill until pointed at.
 - Color options show the photo of that color with its name. Size options are text.
 - Field errors show under the field in an `error` paragraph tied with `aria-describedby`.

@@ -14,7 +14,7 @@
 
 `environment` selects the stage and the dotenv file: `.env` by default, or `.env.<name>` when set. An empty environment or `production` deploys the `production` stage; any other name deploys its own stage. `workerName` in `alchemy.run.ts` is the only hard-coded name. The `production` stage's Worker is `mandrips-app`, and every other stage appends its name, such as `mandrips-app-staging`. The stack adopts nothing, so a name that already exists in Cloudflare fails the deploy instead of taking over a live Worker. Only `production` is served on `mandrips.dennise.me`; other stages use their `workers.dev` URL.
 
-Deployed stages keep their state in Cloudflare, in the `mandrips-state` Worker, so CI and every machine with the Cloudflare credentials share it. Secrets stored in state are encrypted with `ALCHEMY_PASSWORD`; keep it in a password manager, since losing it loses access to them. The deployment token needs access to Workers Scripts and the `mandrips.dennise.me` zone's Workers routes.
+Deployed stages keep their state in the `denizen-state` Worker at `state.dennise.me`, which every project shares and the Denizen repository provisions, so CI and every machine with the Cloudflare credentials use the same state. Secrets stored in state are encrypted with `ALCHEMY_PASSWORD`; keep it in a password manager, since losing it loses access to them. The deployment token needs access to Workers Scripts and the `mandrips.dennise.me` zone's Workers routes.
 
 ## Credentials
 
@@ -22,13 +22,13 @@ The site reads no secrets, so it has no Infisical project and no `.env.template`
 
 ## Asset Routing
 
-A path without a matching file serves [`404.html`](../../src/404.html) with a 404 (`notFoundHandling: "404-page"`). No page relies on a fallback: every link and redirect names a real `.html` file or `/`. HTML handling is Cloudflare's default, `auto-trailing-slash`, so `/products` serves `products.html`.
+A path without a matching file serves [`404.html`](../../src/pages/404.html) with a 404 (`notFoundHandling: "404-page"`). No page relies on a fallback: every link and redirect names a real `.html` file or `/`. HTML handling is Cloudflare's default, `auto-trailing-slash`, so `/products` serves `products.html`.
 
-To add redirects, put a `_redirects` file in `src`; the build copies it into `dist`.
+To add redirects, put a `_redirects` file in `public`; the build copies it into `dist`.
 
 ## Response Headers
 
-[`src/_headers`](../../src/_headers) sets the security headers and cache rules, and the build copies it into `dist`. `alchemy dev` reads it only at startup, so restart `just start` after editing it.
+[`public/_headers`](../../public/_headers) sets the security headers and cache rules, and the build copies it into `dist`. `alchemy dev` reads it only at startup, so restart `just start` after editing it.
 
 The content security policy allows only same-origin scripts, styles, fonts, and images, plus the home page video from `image.uniqlo.com`. `form-action 'none'` blocks every native form submission; dialogs with `method="dialog"` still work. Cloudflare features that inject scripts, such as Web Analytics or Rocket Loader, would be blocked until the policy allows them.
 
