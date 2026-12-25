@@ -17,7 +17,7 @@ element("main").insertAdjacentHTML(
 // Browsers that block site storage throw on access; the disclaimer then shows on every page.
 function isDisclaimerAccepted() {
   try {
-    return localStorage.getItem("disclaimerAccepted") === "true";
+    return localStorage.getItem("mandrips.disclaimerAccepted") === "true";
   } catch {
     return false;
   }
@@ -31,7 +31,7 @@ async function showDisclaimer() {
   });
   if (!accepted) return;
   try {
-    localStorage.setItem("disclaimerAccepted", "true");
+    localStorage.setItem("mandrips.disclaimerAccepted", "true");
   } catch {
     // The disclaimer shows again on the next page.
   }

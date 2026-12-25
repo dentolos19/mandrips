@@ -1,7 +1,9 @@
+import "./rename-storage.js";
 import { type ColoredProduct, getProductsColors } from "./database.js";
 import { toCents } from "./utils.js";
 
 export const maximumQuantity = 999;
+const storageKey = "mandrips.cart";
 
 export type CartItem = { id: number; color: string; size: string; quantity: number };
 
@@ -51,7 +53,7 @@ export function parseCart(text: string): CartItem[] {
 
 export function getCart(): CartItem[] {
   try {
-    return parseCart(localStorage.getItem("cart") ?? "[]");
+    return parseCart(localStorage.getItem(storageKey) ?? "[]");
   } catch {
     return [];
   }
@@ -59,14 +61,14 @@ export function getCart(): CartItem[] {
 
 export function setCart(cart: CartItem[]) {
   try {
-    localStorage.setItem("cart", JSON.stringify(cart));
+    localStorage.setItem(storageKey, JSON.stringify(cart));
   } catch {
     throw new Error("Your browser could not save the cart. Allow site storage and try again.");
   }
 }
 
 export function clearCart() {
-  localStorage.removeItem("cart");
+  localStorage.removeItem(storageKey);
 }
 
 export function getQuantityError(quantity: number) {

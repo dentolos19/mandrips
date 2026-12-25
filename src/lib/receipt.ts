@@ -4,7 +4,7 @@ export function createOrderNumber() {
 }
 
 export function saveReceipt(receipt: URLSearchParams) {
-  sessionStorage.setItem("receipt", receipt.toString());
+  sessionStorage.setItem("mandrips.receipt", receipt.toString());
 }
 
 /**
@@ -20,7 +20,7 @@ export function readReceipt() {
       history.replaceState(null, "", location.pathname);
       return query;
     }
-    const receipt = new URLSearchParams(sessionStorage.getItem("receipt") ?? "");
+    const receipt = new URLSearchParams(sessionStorage.getItem("mandrips.receipt") ?? "");
     return hasOrderNumber(receipt) ? receipt : undefined;
   } catch {
     return hasOrderNumber(query) ? query : undefined;

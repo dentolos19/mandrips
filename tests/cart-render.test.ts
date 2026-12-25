@@ -62,7 +62,7 @@ if (scenario === "clear-before-load" || scenario === "unavailable-only") {
 
   const storage = new Map<string, string>();
   storage.set(
-    "cart",
+    "mandrips.cart",
     JSON.stringify([{ id: scenario === "unavailable-only" ? 99 : 1, color: "Blue", size: "Medium", quantity: 1 }]),
   );
   Object.defineProperty(globalThis, "document", {
@@ -86,7 +86,7 @@ if (scenario === "clear-before-load" || scenario === "unavailable-only") {
   Object.defineProperty(globalThis, "fetch", { value: () => pendingCatalog });
 
   await import("#/pages/cart");
-  if (scenario === "clear-before-load") storage.delete("cart");
+  if (scenario === "clear-before-load") storage.delete("mandrips.cart");
   resolveCatalog(
     Response.json([
       {

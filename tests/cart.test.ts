@@ -48,10 +48,10 @@ beforeEach(() => storage.clear());
 const item = { id: 1, color: "Blue", size: "Medium", quantity: 2 };
 
 test("malformed records cannot break the cart", () => {
-  storage.set("cart", "{");
+  storage.set("mandrips.cart", "{");
   expect(getCart()).toEqual([]);
   storage.set(
-    "cart",
+    "mandrips.cart",
     JSON.stringify([
       item,
       { ...item, id: "1", quantity: "2" },
@@ -84,9 +84,9 @@ test("totals ignore stale products and invalid colors, rejecting invalid additio
 });
 
 test("duplicate and oversized saved items merge into one valid item", () => {
-  storage.set("cart", JSON.stringify([item, item]));
+  storage.set("mandrips.cart", JSON.stringify([item, item]));
   expect(getCart()).toEqual([{ ...item, quantity: 4 }]);
-  storage.set("cart", JSON.stringify([{ ...item, quantity: 1e15 }]));
+  storage.set("mandrips.cart", JSON.stringify([{ ...item, quantity: 1e15 }]));
   expect(getCart()).toEqual([{ ...item, quantity: maximumQuantity }]);
 });
 
@@ -106,7 +106,7 @@ test("quantities must be whole numbers within the limit", () => {
 
 test("saved carts that are not lists read as empty", () => {
   for (const value of ["null", "{}", "1", '"cart"', "[[]]", '[{"id":{}}]']) {
-    storage.set("cart", value);
+    storage.set("mandrips.cart", value);
     expect(getCart()).toEqual([]);
   }
 });
