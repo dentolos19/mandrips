@@ -12,10 +12,9 @@ const productionStage = "production";
 const domain = "mandrips.dennise.me";
 
 /**
- * Derives every resource name from `workerName`: the app Worker is `mandrips-app`. Every stage other than production
- * appends its own name, so `mandrips-app` becomes `mandrips-app-staging`. Names only allow lowercase letters, digits,
- * and hyphens, so `dev_dennise` becomes `dev-dennise`. The Worker deployed before Alchemy keeps the bare `mandrips`
- * name and is never adopted; see decision 0004.
+ * Derives every resource name from `workerName`: the app Worker is `mandrips`. Every other stage appends its own name,
+ * so `mandrips` becomes `mandrips-staging`. Names only allow lowercase letters, digits, and hyphens, so `dev_dennise`
+ * becomes `dev-dennise`.
  */
 const names = Effect.gen(function* () {
   const { stage } = yield* Stack;
@@ -33,7 +32,7 @@ export const App = Effect.gen(function* () {
   // An assets-only Worker: Alchemy runs the Bun build and uploads `dist`, and Cloudflare's asset layer serves every
   // request without any Worker code.
   return yield* Cloudflare.Website.StaticSite("App", {
-    name: name("app"),
+    name: name(),
     command: "bun scripts/build.ts",
     outdir: "dist",
     compatibility: { date: "2026-10-01" },

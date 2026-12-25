@@ -39,6 +39,7 @@ Production cut over on December 20, 2026. `mandrips-app` was deployed from a wor
 - Losing `ALCHEMY_PASSWORD` loses access to the secrets stored in state.
 - Rolling back means redeploying `a2a32ab` with the `cf` CLI, which recreates the `mandrips` Worker, and moving the domain back.
 - When the site first reads a secret, add `.env.template`, the variable on the Worker's `env`, and an Infisical project with the workflow's OIDC login, as in Pennywise, then supersede this record.
+- On December 25, 2026, the production Worker was renamed in place from `mandrips-app` to `mandrips`, because the app's main resources share its plain name. Cloudflare kept the Worker's ID, domains, and data. Mentions of `mandrips-app` in earlier text use the old name.
 
 ### References
 
