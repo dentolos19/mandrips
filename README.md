@@ -23,6 +23,7 @@ Mandrips is an online clothing store made for the Web Development module at Nany
 You need:
 
 - [Bun](https://bun.sh) 1.5 or newer
+- [uv](https://docs.astral.sh/uv)
 - [Just](https://just.systems)
 
 ```sh
